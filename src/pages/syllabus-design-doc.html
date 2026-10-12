@@ -3,14 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Syllabus</title>
-    <link rel="stylesheet" href="/public/css/design-doc.css">
+    <title>Syllabus Design Document</title>
+    <link rel="stylesheet" href="../../public/css/design-doc.css" />
   </head>
   <body class="doc-page">
     <header>
+      <div class="doc-brand">
+        <img
+          class="doc-logo"
+          src="../../public/images/syllabusLogo.png"
+          alt="Syllabus logo"
+        />
+        <span>Syllabus</span>
+      </div>
       <h1>Syllabus Design Document</h1>
       <p>
-        Planning page for the Syllabus web app designed to help users track the status of job and internship applications and assist them through the entire process.
+        Planning page for the Syllabus web app designed to help users track the
+        status of job and internship applications and assist them through the
+        entire process.
       </p>
     </header>
 
@@ -24,58 +34,98 @@
     <main>
       <section id="overview">
         <h2>Site Purpose</h2>
-        <p></p>
+        <p>
+          Syllabus is a focused workspace for organizing internship
+          applications, tracking progress, and reusing common application
+          answers. The experience is designed to keep each application's next
+          step clear while making useful materials easy to find.
+        </p>
       </section>
 
       <section id="wireframes">
         <h2>Wireframes</h2>
-        <p></p>
-        <div></div>
+        <p>
+          These early sketches establish the main navigation, content areas,
+          and responsive layout direction for the application.
+        </p>
+        <div class="doc-wireframe-grid">
+          <figure class="doc-wireframe-card">
+            <img
+              src="../../public/images/wireframe1.jpg"
+              alt="Hand-drawn wireframe for a document library with upload controls"
+              loading="lazy"
+            />
+            <figcaption>
+              <strong>Document library</strong>
+              <span>Store and upload reusable application materials.</span>
+            </figcaption>
+          </figure>
+          <figure class="doc-wireframe-card">
+            <img
+              src="../../public/images/wireframe2.jpg"
+              alt="Hand-drawn wireframe for a recommendations view with content cards"
+              loading="lazy"
+            />
+            <figcaption>
+              <strong>Recommendations</strong>
+              <span>Surface useful opportunities and reusable resources.</span>
+            </figcaption>
+          </figure>
+          <figure class="doc-wireframe-card">
+            <img
+              src="../../public/images/wireframe3.jpg"
+              alt="Hand-drawn wireframe for an application tracker with status columns"
+              loading="lazy"
+            />
+            <figcaption>
+              <strong>Application tracker</strong>
+          <span>See each application's progress at a glance.</span>
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       <section id="colors">
         <h2>Color Palette</h2>
-        <p></p>
-
         <div class="doc-color-grid">
           <div class="doc-swatch">
             <div class="doc-swatch-color doc-primary-swatch"></div>
             <div class="doc-swatch-info">
               <strong>Primary</strong>
-              <span></span>
-              <span></span>
+              <span>#4f46e5</span>
+              <span>Primary actions and navigation</span>
             </div>
           </div>
           <div class="doc-swatch">
             <div class="doc-swatch-color doc-secondary-swatch"></div>
             <div class="doc-swatch-info">
               <strong>Secondary</strong>
-              <span></span>
-              <span></span>
+              <span>#0f766e</span>
+              <span>Success states and supporting actions</span>
             </div>
           </div>
           <div class="doc-swatch">
             <div class="doc-swatch-color doc-accent-swatch"></div>
             <div class="doc-swatch-info">
               <strong>Accent</strong>
-              <span></span>
-              <span></span>
+              <span>#f59e0b</span>
+              <span>Highlights and attention states</span>
             </div>
           </div>
           <div class="doc-swatch">
             <div class="doc-swatch-color doc-background-swatch"></div>
             <div class="doc-swatch-info">
               <strong>Background</strong>
-              <span></span>
-              <span></span>
+              <span>#f5f7fb</span>
+              <span>Page background</span>
             </div>
           </div>
           <div class="doc-swatch">
             <div class="doc-swatch-color doc-text-swatch"></div>
             <div class="doc-swatch-info">
               <strong>Text</strong>
-              <span></span>
-              <span></span>
+              <span>#18233d</span>
+              <span>Headings and primary text</span>
             </div>
           </div>
         </div>
@@ -87,13 +137,13 @@
           <article>
             <h3>Heading Font</h3>
             <p>
-              <strong></strong>
+              <strong>Space Grotesk</strong>
             </p>
           </article>
           <article>
             <h3>Body Font</h3>
             <p>
-              <strong></strong>
+              <strong>DM Sans</strong>
             </p>
           </article>
         </div>
@@ -105,16 +155,22 @@
         <h3>Planned Pages / Views</h3>
         <ul>
           <li>
-            <strong>Main Page:</strong>
+            <strong>Main Page:</strong> Overview of current applications and
+            the next actions to take.
           </li>
         </ul>
         <h3>Planned Data Structure</h3>
-        <p></p>
+        <p>
+          Application records will include the company, role, status, dates,
+          notes, links, and references to reusable answers. Firebase services
+          will remain behind focused service modules so presentation components
+          can be tested with synthetic data.
+        </p>
       </section>
     </main>
 
     <footer>
-      <p>&copy;</p>
+      <p>&copy; 2026 Syllabus project documentation</p>
     </footer>
   </body>
 </html>
