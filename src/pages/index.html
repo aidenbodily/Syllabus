@@ -3,24 +3,62 @@
   <head>
     <meta charset="UTF-8" >
     <meta name="viewport" content="width=device-width, initial-scale=1.0" >
-    <title>Syllabus-home</title>
-    <!-- <link rel="stylesheet" href="insert stylesheet link here" > -->
+    <title>Syllabus | Resumes</title>
+    <link rel="stylesheet" href="../../public/css/index.css" >
   </head>
   <body>
-    <header>
-      <a href="">home</a>
-      <a href="">tracker</a>
-      <a href="">recomendations</a>
-      <img src="images/syllabusLogo.png" alt="logo">
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="Syllabus home">
+        <img src="images/syllabusLogo.png" alt="">
+        <span>Syllabus</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="is-active" href="./index.html" aria-current="page">Home</a>
+        <a href="#tracker">Tracker</a>
+        <a href="#recommendations">Recommendations</a>
+      </nav>
     </header>
-    <h1>Your Resumes</h1>
-    <h2>upload</h2>
-    <div>
-      <!-- Resumes go here -->
-    </div>
-    <button>
-      <img src="images/upload.png" alt="upload resume">
-      upload
-    </button>
+
+    <main class="page-shell">
+      <section class="page-intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Document library</p>
+          <h1 id="page-title">Your resumes</h1>
+          <p class="intro-copy">Keep the materials you use most close at hand for every application.</p>
+        </div>
+        <button class="upload-button upload-trigger" type="button">
+          <img src="images/upload.png" alt="">
+          <span>Upload resume</span>
+        </button>
+      </section>
+
+      <section class="resume-panel" aria-labelledby="resume-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="resume-heading">Saved resumes</h2>
+            <p>Your uploaded documents will appear here.</p>
+          </div>
+          <span class="resume-count">0 files</span>
+        </div>
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <img src="images/upload.png" alt="">
+          </div>
+          <h3>No resumes yet</h3>
+          <p>Upload a resume to start building your application toolkit.</p>
+          <button class="secondary-button upload-trigger" type="button">Upload your first resume</button>
+        </div>
+        <div class="resume-list" id="resume-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <input
+      class="visually-hidden"
+      id="resume-upload"
+      type="file"
+      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      multiple
+    >
+    <script src="../../public/js/index.js"></script>
   </body>
 </html>
