@@ -25,5 +25,19 @@ than being spread through visual components.
 - Notes and links
 - Reusable application questions and answers
 
+## Resume library prototype
+
+The current resume-library prototype uses IndexedDB in the browser so uploaded
+files and their metadata survive page refreshes before Firebase is connected.
+The UI supports drag-and-drop and picker uploads, PDF/DOC/DOCX validation, a
+10 MB limit, simulated progress, search, sorting, tags, a default resume,
+preview/download, editing, and deletion.
+
+When Firebase is introduced, the IndexedDB functions in
+`public/js/index.js` should move behind a resume service boundary. Firebase
+Storage should hold the file bytes and Firestore should hold metadata. Storage
+and Firestore rules must restrict every document to its authenticated owner;
+the browser must never receive Admin credentials.
+
 The exact schema, authentication method, security rules, and routing structure
 will be decided before implementation.

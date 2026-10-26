@@ -26,7 +26,7 @@
           <h1 id="page-title">Your resumes</h1>
           <p class="intro-copy">Keep the materials you use most close at hand for every application.</p>
         </div>
-        <button class="upload-button upload-trigger" type="button">
+        <button class="upload-button upload-trigger" type="button" aria-controls="resume-upload">
           <img src="images/upload.png" alt="">
           <span>Upload resume</span>
         </button>
@@ -38,8 +38,29 @@
             <h2 id="resume-heading">Saved resumes</h2>
             <p>Your uploaded documents will appear here.</p>
           </div>
-          <span class="resume-count">0 files</span>
+          <span class="resume-count" id="resume-count">0 files</span>
         </div>
+        <div class="library-toolbar" id="library-toolbar" hidden>
+          <label class="search-field">
+            <span class="visually-hidden">Search resumes</span>
+            <input id="resume-search" type="search" placeholder="Search resumes…" autocomplete="off">
+          </label>
+          <label class="select-field">
+            <span class="visually-hidden">Sort resumes</span>
+            <select id="resume-sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="name">Name A–Z</option>
+              <option value="size">Largest first</option>
+            </select>
+          </label>
+        </div>
+        <div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-controls="resume-upload" aria-label="Upload resumes by dropping files here or opening the file picker">
+          <img src="images/upload.png" alt="">
+          <div><strong>Drop resumes here</strong><span>or choose PDF, DOC, or DOCX files</span></div>
+          <button class="secondary-button upload-trigger" type="button">Choose files</button>
+        </div>
+        <div class="status-message" id="status-message" role="status" aria-live="polite"></div>
         <div class="empty-state" id="empty-state">
           <div class="empty-icon" aria-hidden="true">
             <img src="images/upload.png" alt="">
@@ -59,6 +80,16 @@
       accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       multiple
     >
+    <dialog class="document-dialog" id="document-dialog" aria-labelledby="dialog-title">
+      <form method="dialog" id="document-form">
+        <div class="dialog-heading"><div><p class="eyebrow">Document details</p><h2 id="dialog-title">Edit resume</h2></div><button class="icon-button" value="cancel" aria-label="Close dialog">×</button></div>
+        <input id="document-id" type="hidden">
+        <label>Display name<input id="document-name" required maxlength="120"></label>
+        <label>Tags <span class="label-hint">comma separated</span><input id="document-tags" maxlength="160" placeholder="frontend, summer 2026"></label>
+        <label class="checkbox-label"><input id="document-default" type="checkbox"> Use as my default resume</label>
+        <div class="dialog-actions"><button class="remove-button" value="cancel">Cancel</button><button class="upload-button" value="save">Save changes</button></div>
+      </form>
+    </dialog>
     <script src="../../public/js/index.js"></script>
   </body>
 </html>
