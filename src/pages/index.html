@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" >
     <meta name="viewport" content="width=device-width, initial-scale=1.0" >
-    <title>Syllabus | Resumes</title>
+    <title>Syllabus | Application workspace</title>
     <link rel="stylesheet" href="../../public/css/index.css" >
   </head>
   <body>
@@ -13,24 +13,52 @@
         <span>Syllabus</span>
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
-        <a class="is-active" href="./index.html" aria-current="page">Home</a>
-        <a href="#tracker">Tracker</a>
-        <a href="#recommendations">Recommendations</a>
+        <a class="is-active" href="#dashboard" data-view="dashboard" aria-current="page">Dashboard</a>
+        <a href="#applications" data-view="applications">Applications</a>
+        <a href="#answers" data-view="answers">Answers</a>
+        <a href="#resumes" data-view="resumes">Resumes</a>
       </nav>
     </header>
 
     <main class="page-shell">
-      <section class="page-intro" aria-labelledby="page-title">
+      <section class="app-view is-visible" id="dashboard" data-view-panel aria-labelledby="page-title">
+        <div class="page-intro">
+          <div><p class="eyebrow">Application workspace</p><h1 id="page-title">Stay ready for what’s next.</h1><p class="intro-copy">Track opportunities, reuse your best answers, and keep every application moving forward.</p></div>
+          <button class="upload-button quick-action" type="button" data-open-view="applications">Add application</button>
+        </div>
+        <div class="summary-grid" id="summary-grid" aria-live="polite"></div>
+        <div class="dashboard-columns">
+          <section class="dashboard-card"><div class="section-heading"><div><h2>Upcoming deadlines</h2><p>Applications that need attention soon.</p></div><button class="text-button" type="button" data-open-view="applications">View all</button></div><div id="upcoming-list" class="compact-list"></div></section>
+          <section class="dashboard-card"><div class="section-heading"><div><h2>Recent activity</h2><p>Your latest workspace updates.</p></div></div><div id="activity-list" class="compact-list"></div></section>
+        </div>
+      </section>
+
+      <section class="app-view" id="applications" data-view-panel aria-labelledby="applications-title" hidden>
+        <div class="page-intro compact-intro"><div><p class="eyebrow">Application tracker</p><h1 id="applications-title">Your applications</h1><p class="intro-copy">Keep every opportunity, deadline, and next step in one place.</p></div><button class="upload-button" type="button" id="new-application-button">Add application</button></div>
+        <div class="tracker-toolbar"><label class="search-field"><span class="visually-hidden">Search applications</span><input id="application-search" type="search" placeholder="Search company or role…"></label><label class="select-field"><span class="visually-hidden">Filter applications</span><select id="application-filter"><option value="all">All statuses</option><option>Saved</option><option>Applied</option><option>Interviewing</option><option>Offer</option><option>Rejected</option></select></label></div>
+        <div id="applications-list" class="application-list" aria-live="polite"></div>
+        <form id="application-form" class="inline-form" hidden><div class="form-heading"><div><p class="eyebrow">New opportunity</p><h2>Add an application</h2></div><button type="button" class="icon-button" id="cancel-application" aria-label="Close form">×</button></div><div class="form-grid"><label>Company<input name="company" required maxlength="80"></label><label>Role<input name="role" required maxlength="120"></label><label>Status<select name="status"><option>Saved</option><option>Applied</option><option>Interviewing</option><option>Offer</option><option>Rejected</option></select></label><label>Deadline<input name="deadline" type="date"></label><label class="wide-field">Job link<input name="link" type="url" placeholder="https://"></label><label class="wide-field">Notes<textarea name="notes" rows="3" maxlength="500"></textarea></label></div><div class="dialog-actions"><button type="button" class="remove-button" id="cancel-application-secondary">Cancel</button><button class="upload-button" type="submit">Save application</button></div></form>
+      </section>
+
+      <section class="app-view" id="answers" data-view-panel aria-labelledby="answers-title" hidden>
+        <div class="page-intro compact-intro"><div><p class="eyebrow">Answer library</p><h1 id="answers-title">Reusable answers</h1><p class="intro-copy">Save strong responses once and adapt them for every application.</p></div><button class="upload-button" type="button" id="new-answer-button">Add answer</button></div>
+        <div class="tracker-toolbar"><label class="search-field"><span class="visually-hidden">Search answers</span><input id="answer-search" type="search" placeholder="Search questions and answers…"></label><label class="select-field"><span class="visually-hidden">Filter answer categories</span><select id="answer-filter"><option value="all">All categories</option><option>About me</option><option>Experience</option><option>Behavioral</option><option>Technical</option><option>Other</option></select></label></div>
+        <div id="answers-list" class="answers-list" aria-live="polite"></div>
+        <form id="answer-form" class="inline-form" hidden><div class="form-heading"><div><p class="eyebrow">Reusable response</p><h2>Add an answer</h2></div><button type="button" class="icon-button" id="cancel-answer" aria-label="Close form">×</button></div><div class="form-grid"><label class="wide-field">Question<input name="question" required maxlength="180"></label><label>Category<select name="category"><option>About me</option><option>Experience</option><option>Behavioral</option><option>Technical</option><option>Other</option></select></label><label class="wide-field">Answer<textarea name="answer" rows="7" required maxlength="3000"></textarea></label></div><div class="dialog-actions"><button type="button" class="remove-button" id="cancel-answer-secondary">Cancel</button><button class="upload-button" type="submit">Save answer</button></div></form>
+      </section>
+
+      <section class="app-view" id="resumes" data-view-panel aria-labelledby="resume-heading" hidden>
+      <div class="page-intro">
         <div>
           <p class="eyebrow">Document library</p>
-          <h1 id="page-title">Your resumes</h1>
+          <h1 id="resumes-page-title">Your resumes</h1>
           <p class="intro-copy">Keep the materials you use most close at hand for every application.</p>
         </div>
         <button class="upload-button upload-trigger" type="button" aria-controls="resume-upload">
           <img src="images/upload.png" alt="">
           <span>Upload resume</span>
         </button>
-      </section>
+      </div>
 
       <section class="resume-panel" aria-labelledby="resume-heading">
         <div class="section-heading">
@@ -70,6 +98,7 @@
           <button class="secondary-button upload-trigger" type="button">Upload your first resume</button>
         </div>
         <div class="resume-list" id="resume-list" aria-live="polite"></div>
+      </section>
       </section>
     </main>
 
