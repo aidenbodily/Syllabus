@@ -1,3 +1,5 @@
+import { auth, signIn, watchUser, getAllDocuments, uploadDocument, saveDocument, deleteDocument } from './firebase.js';
+
 const uploadInput = document.querySelector('#resume-upload');
 const uploadTriggers = document.querySelectorAll('.upload-trigger');
 const dropZone = document.querySelector('#drop-zone');
@@ -11,9 +13,6 @@ const statusMessage = document.querySelector('#status-message');
 const dialog = document.querySelector('#document-dialog');
 const documentForm = document.querySelector('#document-form');
 
-const DB_NAME = 'syllabus-resumes';
-const DB_VERSION = 1;
-const STORE_NAME = 'documents';
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const allowedExtensions = ['pdf', 'doc', 'docx'];
 const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
@@ -29,26 +28,6 @@ function extension(name) { return name.split('.').pop().toLowerCase(); }
 function fileType(file) { return extension(file.name).toUpperCase(); }
 function announce(message, type = '') { statusMessage.textContent = message; statusMessage.className = `status-message ${type ? `is-${type}` : ''}`; }
 function makeId() { return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`; }
-
-function openDatabase() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => request.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
-    request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
-  });
-}
-async function getAllDocuments() {
-  const db = await openDatabase();
-  return new Promise((resolve, reject) => { const request = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll(); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
-}
-async function saveDocument(document) {
-  const db = await openDatabase();
-  return new Promise((resolve, reject) => { const request = db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(document); request.onsuccess = () => resolve(document); request.onerror = () => reject(request.error); });
-}
-async function deleteDocument(id) {
-  const db = await openDatabase();
-  return new Promise((resolve, reject) => { const request = db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(id); request.onsuccess = resolve; request.onerror = () => reject(request.error); });
-}
 
 function validateFile(file) {
   const fileExtension = extension(file.name);
@@ -83,13 +62,14 @@ function createCard(item) {
 function editDocument(item) {
   document.querySelector('#document-id').value = item.id; document.querySelector('#document-name').value = item.name; document.querySelector('#document-tags').value = item.tags.join(', '); document.querySelector('#document-default').checked = item.isDefault; dialog.showModal();
 }
-function openDocument(item) { const url = URL.createObjectURL(item.file); const link = document.createElement('a'); link.href = url; link.target = '_blank'; link.rel = 'noopener'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
-async function removeDocument(item) { if (!window.confirm(`Delete “${item.name}”? This cannot be undone.`)) return; await deleteDocument(item.id); documents = documents.filter((document) => document.id !== item.id); render(); announce('Resume deleted.', 'success'); }
+function openDocument(item) { window.open(item.url, '_blank', 'noopener') }
+async function removeDocument(item) { if (!window.confirm(`Delete “${item.name}”? This cannot be undone.`)) return; await deleteDocument(item); documents = documents.filter((document) => document.id !== item.id); render(); announce('Resume deleted.', 'success'); }
 function queueCard(file) {
   const card = document.createElement('article'); card.className = 'resume-card uploading-card'; const icon = document.createElement('div'); icon.className = 'resume-file-icon'; icon.textContent = fileType(file); icon.setAttribute('aria-hidden', 'true');
   const details = document.createElement('div'); details.className = 'resume-details'; const name = document.createElement('h3'); name.textContent = file.name; const message = document.createElement('p'); message.textContent = 'Preparing upload…'; const progress = document.createElement('div'); progress.className = 'upload-progress'; const bar = document.createElement('span'); bar.style.width = '0%'; progress.append(bar); details.append(name, message, progress); card.append(icon, details); resumeList.prepend(card); return { card, bar, message };
 }
 async function processFiles(files) {
+  if (!auth.currentUser) {announce('Sign in before uploading.', 'error'); return;}
   const invalid = []; const queued = [];
   for (const file of files) { const error = validateFile(file); if (error) invalid.push(`${file.name}: ${error}`); else if (!documents.some((item) => item.name === file.name && item.size === file.size)) queued.push(file); }
   if (invalid.length) announce(invalid.join(' '), 'error');
@@ -98,7 +78,7 @@ async function processFiles(files) {
     const ui = queueCard(file);
     for (let progress = 10; progress <= 100; progress += 10) { await new Promise((resolve) => setTimeout(resolve, 35)); ui.bar.style.width = `${progress}%`; ui.message.textContent = progress === 100 ? 'Saving…' : `Uploading… ${progress}%`; }
     const item = { id: makeId(), name: file.name, type: fileType(file), size: file.size, tags: [], isDefault: documents.length === 0, uploadedAt: Date.now(), file };
-    await saveDocument(item); documents.push(item); ui.card.remove(); render();
+    const saved = await uploadDocument(item); documents.push(saved); ui.card.remove(); render();
   }
   announce(`${queued.length} ${queued.length === 1 ? 'resume' : 'resumes'} added to your library.`, 'success');
 }
@@ -115,4 +95,9 @@ documentForm.addEventListener('submit', async (event) => {
   item.name = document.querySelector('#document-name').value.trim(); item.tags = document.querySelector('#document-tags').value.split(',').map((tag) => tag.trim()).filter(Boolean).slice(0, 10);
   if (document.querySelector('#document-default').checked) documents.forEach((document) => { document.isDefault = document.id === id; }); await Promise.all(documents.map(saveDocument)); dialog.close(); render(); announce('Resume details updated.', 'success');
 });
-(async function initialize() { try { documents = await getAllDocuments(); render(); } catch (error) { console.error(error); announce('Your browser could not open local storage for resumes.', 'error'); } }());
+document.querySelector('#sign-in-button').addEventListener('click', signIn);
+watchUser(async (user) => {
+ if (!user) { documents = []; render(); announce('Sign in to see your resumes.'); return; }
+ try { documents = await getAllDocuments(); render(); }
+ catch (error) { console.error(error); announce('Could not load your resumes.', 'error'); }
+});
