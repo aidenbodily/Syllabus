@@ -3,9 +3,9 @@
 Syllabus is a planned web application for organizing internship applications,
 tracking their progress, and storing common application answers for reuse.
 
-> **Project status:** Initial planning and repository scaffolding. Placeholder
-> Vite and React files describe the intended structure, but the application and
-> its dependencies have not been implemented yet.
+> **Project status:** Local browser-based MVP. The dashboard, application
+> tracker, reusable answer library, and resume library are implemented without
+> a backend. Firebase integration is planned for a later phase.
 
 ## Team Members
 
@@ -35,11 +35,11 @@ sprint.
 
 ## Software Features
 
-- [ ] Track internships and applications
-- [ ] Record application status, dates, links, and notes
-- [ ] Store commonly used answers for reuse
+- [x] Track internships and applications locally
+- [x] Record application status, dates, links, and notes
+- [x] Store commonly used answers for reuse
 - [ ] Support secure user accounts and private data
-- [ ] Filter or search saved applications
+- [x] Filter or search saved applications and answers
 - [ ] Explore internship discovery from approved external sources
 
 ## Team Communication

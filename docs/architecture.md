@@ -39,5 +39,18 @@ Storage should hold the file bytes and Firestore should hold metadata. Storage
 and Firestore rules must restrict every document to its authenticated owner;
 the browser must never receive Admin credentials.
 
+## Local MVP workspace
+
+Before Firebase is connected, the dashboard, application tracker, and answer
+library use browser storage. Application and answer records are stored in
+`localStorage`; resume files remain in IndexedDB because binary file data is not
+appropriate for `localStorage`. The dashboard derives its counts, deadlines,
+and recent activity from those local records.
+
+The storage calls are isolated in small functions in `public/js/index.js`.
+They should be replaced with authenticated Firestore and Storage service calls
+when the backend is introduced, while the page behavior and validation rules
+remain the same.
+
 The exact schema, authentication method, security rules, and routing structure
 will be decided before implementation.
