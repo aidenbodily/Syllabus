@@ -16,6 +16,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html { min-width: 320px; scroll-behavior: smooth; }
+body { overflow-x: hidden; }
 
 body {
   min-height: 100vh;
@@ -77,21 +78,35 @@ button { font: inherit; }
 
 .site-nav { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.site-nav a {
+.site-nav a,
+.site-nav button {
+  appearance: none;
+  border: 0;
   padding: 8px 14px;
   border-radius: 9px;
   color: var(--muted);
+  background: transparent;
   font-size: .9rem;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
   transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
 }
 
 .site-nav a:is(:hover, :focus-visible),
-.site-nav a.is-active {
+.site-nav button:is(:hover, :focus-visible),
+.site-nav a.is-active,
+.site-nav button.is-active {
   color: var(--primary-dark);
   background: #eef0ff;
 }
+
+.site-nav #sign-in-button {
+  margin-right: 8px;
+  color: var(--primary-dark);
+  background: #eef0ff;
+}
+.site-nav #sign-in-button:hover { color: #fff; background: var(--primary); }
 
 .site-nav a:focus-visible,
 button:focus-visible {
@@ -128,6 +143,8 @@ h1 {
   font-size: clamp(2.5rem, 7vw, 4.7rem);
   letter-spacing: -.065em;
 }
+
+.compact-intro h1 { font-size: clamp(2.25rem, 5vw, 3.7rem); }
 
 .intro-copy { max-width: 520px; margin: 16px 0 0; color: var(--muted); font-size: 1.08rem; }
 
@@ -200,6 +217,7 @@ h1 {
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .form-grid label { display: grid; gap: 6px; color: var(--ink); font-size: .86rem; font-weight: 700; }
 .form-grid input, .form-grid select, .form-grid textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; color: var(--ink); background: #fff; font: inherit; }
+.form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: var(--primary); outline: 3px solid rgb(79 70 229 / 14%); }
 .form-grid textarea { resize: vertical; }
 .wide-field { grid-column: 1 / -1; }
 
@@ -281,10 +299,17 @@ h1 {
 .remove-button { padding: 7px 10px; border: 0; border-radius: 8px; color: var(--muted); background: transparent; cursor: pointer; font-size: .84rem; font-weight: 600; }
 .remove-button:is(:hover, :focus-visible) { color: #b42318; background: #fff1f0; }
 
+.application-card > div:first-child,
+.answer-card,
+.dashboard-card { min-width: 0; }
+.answer-body { overflow-wrap: anywhere; }
+.compact-item > * { min-width: 0; }
+.compact-item > span { flex: 0 0 auto; text-align: right; }
+
 @media (max-width: 680px) {
   .site-header { align-items: flex-start; flex-direction: column; }
   .site-nav { width: 100%; }
-  .site-nav a { flex: 1 1 auto; text-align: center; }
+  .site-nav a, .site-nav button { flex: 1 1 auto; text-align: center; }
   .page-shell { padding-top: 22px; }
   .page-intro { align-items: stretch; flex-direction: column; gap: 25px; }
   .upload-button { width: 100%; }
@@ -299,6 +324,8 @@ h1 {
   .drop-zone .secondary-button { width: 100%; }
   .resume-card { align-items: flex-start; flex-wrap: wrap; }
   .resume-actions { width: 100%; justify-content: start; padding-left: 58px; }
+  .compact-item { align-items: start; flex-direction: column; gap: 3px; }
+  .compact-item > span { text-align: left; }
 }
 
 @media (max-width: 460px) {
