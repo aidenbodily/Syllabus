@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Syllabus: organize your applications, answers, and resumes."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <title>Syllabus</title>
+    <script>
+      // Apply a saved dark theme before the first paint (see src/hooks/useTheme.js).
+      try {
+        if (localStorage.getItem('syllabus-theme') === 'dark')
+          document.documentElement.dataset.theme = 'dark';
+      } catch {
+        // Storage is unavailable; keep the light default.
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

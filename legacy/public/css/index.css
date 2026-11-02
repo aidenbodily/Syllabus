@@ -12,7 +12,6 @@
   --border: #e4e8f1;
   --shadow: 0 18px 45px rgb(35 45 85 / 9%);
 }
-
 *, *::before, *::after { box-sizing: border-box; }
 
 html { min-width: 320px; scroll-behavior: smooth; }
@@ -335,4 +334,48 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+/* Additional styles for the plain HTML tracker and recommendations pages. */
+.page-section-heading { margin-bottom: 18px; }
+.recommendations-intro, .tracker-intro { align-items: center; }
+.recommendation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.recommendation-card, .tracker-panel, .add-application-form { border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+.recommendation-card { display: flex; min-height: 270px; flex-direction: column; padding: 24px; }
+.recommendation-card-topline, .application-company { display: flex; align-items: center; gap: 12px; }
+.company-mark { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border-radius: 12px; color: var(--primary-dark); background: #eef0ff; font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+.recommendation-label { margin-left: auto; color: var(--secondary); font-size: .78rem; font-weight: 700; }
+.recommendation-company, .recommendation-location, .recommendation-description, .application-company p, .application-date { color: var(--muted); }
+.recommendation-company { margin: 22px 0 4px; font-size: .86rem; font-weight: 700; }
+.recommendation-card h3 { font-size: 1.3rem; }
+.recommendation-location { margin: 7px 0 0; font-size: .88rem; }
+.recommendation-description { margin: 14px 0 17px; font-size: .92rem; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.tag-list span { padding: 4px 9px; border-radius: 999px; color: var(--primary-dark); background: #eef0ff; font-size: .76rem; font-weight: 700; }
+.card-action { align-self: flex-start; margin-top: auto; padding: 9px 0 0; border: 0; color: var(--primary-dark); background: transparent; cursor: pointer; font-weight: 700; }
+.card-action:hover, .card-action.is-saved { color: var(--secondary); }
+.tracker-panel { padding: clamp(24px, 4vw, 40px); }
+.application-table-heading, .application-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(130px, .75fr) minmax(130px, .6fr); align-items: center; gap: 20px; }
+.application-table-heading { padding: 0 15px 10px; color: var(--muted); font-size: .76rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.application-list { display: grid; gap: 10px; }
+.application-row { padding: 15px; border: 1px solid var(--border); border-radius: 12px; background: #fbfcff; }
+.application-company { min-width: 0; }
+.application-company div { min-width: 0; }
+.application-company h3 { overflow: hidden; font-size: .98rem; text-overflow: ellipsis; white-space: nowrap; }
+.application-company p { margin: 3px 0 0; font-size: .84rem; }
+.application-date { margin: 0; font-size: .88rem; }
+.status-control select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; color: var(--ink); background: #fff; font: inherit; font-size: .86rem; }
+.add-application-form { display: flex; align-items: end; gap: 14px; margin-bottom: 22px; padding: 20px; }
+.add-application-form[hidden] { display: none; }
+.add-application-form label { display: grid; flex: 1; gap: 6px; color: var(--ink); font-size: .84rem; font-weight: 700; }
+.add-application-form input { min-width: 0; padding: 10px 11px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-weight: 400; }
+.add-application-form input:focus { border-color: var(--primary); outline: 3px solid rgb(79 70 229 / 15%); }
+
+@media (max-width: 760px) {
+  .recommendation-grid { grid-template-columns: 1fr; }
+  .application-table-heading { display: none; }
+  .application-row { grid-template-columns: 1fr auto; }
+  .application-date { grid-column: 1; margin-left: 54px; }
+  .status-control { grid-column: 2; grid-row: 1 / span 2; }
+  .add-application-form { align-items: stretch; flex-direction: column; }
 }

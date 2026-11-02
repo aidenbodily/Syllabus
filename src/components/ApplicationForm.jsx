@@ -1,0 +1,87 @@
+import { useState } from 'react';
+import { Field, Modal, Notice } from './Shared.jsx';
+import { applicationFromForm, STATUSES } from '../utils/workspace.js';
+
+// Add or edit one application. Validation and storage errors stay inside the
+// dialog so the user's typed values are never lost.
+export default function ApplicationForm({ record, saveApplications, onClose, onSaved }) {
+  const [error, setError] = useState('');
+
+  function save(event) {
+    event.preventDefault();
+    try {
+      const item = applicationFromForm(new FormData(event.currentTarget), record);
+      saveApplications((items) =>
+        record.id
+          ? items.map((existing) => (existing.id === item.id ? item : existing))
+          : [...items, item],
+      );
+      onSaved('Application saved.');
+    } catch (error) {
+      setError(error.message);
+    }
+  }
+  function remove() {
+    if (!window.confirm(`Delete the ${record.company} application?`)) return;
+    try {
+      saveApplications((items) => items.filter((existing) => existing.id !== record.id));
+      onSaved('Application deleted.');
+    } catch (error) {
+      setError(error.message);
+    }
+  }
+
+  return (
+    <Modal title={record.id ? 'Application details' : 'Add application'} onClose={onClose}>
+      <form onSubmit={save} className="form-grid">
+        <Field label="Company" className="full-field">
+          <input
+            name="company"
+            required
+            maxLength={80}
+            defaultValue={record.company || ''}
+            autoFocus
+          />
+        </Field>
+        <Field label="Role" className="full-field">
+          <input name="role" required maxLength={120} defaultValue={record.role || ''} />
+        </Field>
+        <Field label="Stage">
+          <select name="status" defaultValue={record.status || 'Saved'}>
+            {STATUSES.map((status) => (
+              <option key={status}>{status}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Deadline">
+          <input name="deadline" type="date" defaultValue={record.deadline || ''} />
+        </Field>
+        <Field label="Location">
+          <input name="location" maxLength={80} defaultValue={record.location || ''} />
+        </Field>
+        <Field label="Job link">
+          <input name="link" type="url" placeholder="https://" defaultValue={record.link || ''} />
+        </Field>
+        <Field label="Notes" className="full-field">
+          <textarea name="notes" rows={3} maxLength={500} defaultValue={record.notes || ''} />
+        </Field>
+        <div className="full-field">
+          <Notice error>{error}</Notice>
+          <div className="form-actions">
+            {record.id && (
+              <button type="button" className="text-button danger-button" onClick={remove}>
+                Delete<span className="sr-only"> {record.company}</span>
+              </button>
+            )}
+            <button type="button" className="secondary-button" onClick={onClose}>
+              Cancel
+            </button>
+            <button className="primary-button" type="submit">
+              Save application
+            </button>
+          </div>
+        </div>
+      </form>
+    </Modal>
+  );
+}
