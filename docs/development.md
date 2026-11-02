@@ -54,7 +54,8 @@ All application screens render through React. The look is the "Refined
 original" design: DM Sans and Space Grotesk (self-hosted in `public/fonts/`
 with their licenses), indigo actions, and a thin brand gradient. Its styles are
 plain CSS classes and color variables in `src/styles/index.css`, on top of
-Tailwind's base styles. Dark mode follows the operating system setting. The
+Tailwind's base styles. Light is the default; the Dark mode button switches palettes
+and the choice is saved in this browser (`src/hooks/useTheme.js`). The
 archived CSS and DOM-rendering scripts are not imported by this app.
 `public/brand/` holds the logo; wireframes and the original design document
 remain available in the archive.
