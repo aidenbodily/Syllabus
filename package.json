@@ -3,8 +3,19 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Placeholder manifest for the future Vite, React, Tailwind CSS, and Firebase application.",
+  "description": "Syllabus internship application workspace.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
   "dependencies": {
-    "firebase": "^13.1.0"
+    "firebase": "^13.1.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.2.0",
+    "vite": "^7.1.7"
   }
 }
