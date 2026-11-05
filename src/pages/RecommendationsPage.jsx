@@ -61,9 +61,9 @@ export default function RecommendationsPage({ applications, saveApplications }) 
       .includes(query.trim().toLowerCase()),
   );
 
-  function save(item) {
+  async function save(item) {
     try {
-      saveApplications((items) =>
+      await saveApplications((items) =>
         isSaved(items, item)
           ? items
           : [

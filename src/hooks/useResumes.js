@@ -1,14 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  listLocalResumes,
-  putLocalResume,
-  saveLocalResumes,
-  deleteLocalResume,
-} from '../services/localResumes.js';
 import { validateResume } from '../utils/workspace.js';
 
-// The page asks for operations; this hook owns loading, progress, and storage.
-// Signing in switches to that user's cloud library. Local files stay on-device.
+// The page asks for operations; this hook owns loading, progress, and Firebase
+// Storage/Firestore persistence. No resume data is kept locally.
 export function useResumes(user) {
   const uid = user?.uid || null;
   const [documents, setDocuments] = useState([]);
@@ -32,7 +26,7 @@ export function useResumes(user) {
     setMessage('');
     const load = uid
       ? import('../services/firebase.js').then((service) => service.listCloudResumes(uid))
-      : listLocalResumes();
+      : Promise.resolve([]);
     load
       .then((items) => {
         if (token.active) {
@@ -41,8 +35,7 @@ export function useResumes(user) {
         }
       })
       .catch(() => {
-        if (token.active)
-          setError('Could not load resumes. Check your connection or browser storage, then retry.');
+        if (token.active) setError('Could not load resumes. Check your connection, then retry.');
       })
       .finally(() => {
         if (token.active) setLoading(false);
@@ -107,10 +100,7 @@ export function useResumes(user) {
           result = await service.uploadCloudResume(uid, item, (value) => {
             if (token.active) setProgress({ name: file.name, value });
           });
-        } else {
-          await putLocalResume(item);
-          result = item;
-        }
+        } else throw new Error('Sign in with Google before uploading resumes.');
         saved.push(result);
         added++;
         if (token.active) setDocuments([...saved]);
@@ -146,8 +136,8 @@ export function useResumes(user) {
           : {}),
         ...(values.isDefault && document.id !== item.id ? { isDefault: false } : {}),
       }));
-      if (uid) await (await import('../services/firebase.js')).saveCloudResumes(uid, next);
-      else await saveLocalResumes(next);
+      if (!uid) throw new Error('Sign in with Google before editing resumes.');
+      await (await import('../services/firebase.js')).saveCloudResumes(uid, next);
       if (token.active) {
         setDocuments(next);
         setMessage('Resume details updated.');
@@ -157,8 +147,8 @@ export function useResumes(user) {
 
   async function remove(item) {
     return run(async (token) => {
-      if (uid) await (await import('../services/firebase.js')).deleteCloudResume(uid, item);
-      else await deleteLocalResume(item.id);
+      if (!uid) throw new Error('Sign in with Google before deleting resumes.');
+      await (await import('../services/firebase.js')).deleteCloudResume(uid, item);
       if (token.active) {
         setDocuments((items) => items.filter((document) => document.id !== item.id));
         setMessage('Resume deleted.');

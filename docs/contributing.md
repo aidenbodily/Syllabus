@@ -26,7 +26,7 @@ changes that affect the whole team.
 
 Work in the main `src/` tree. Components in `src/components/` display data;
 pages in `src/pages/` coordinate each screen; hooks own persistence/state;
-services own Firebase and IndexedDB access. Keep components and comments readable
+services own Firebase access. Keep components and comments readable
 for teammates moving from HTML/CSS/JavaScript to JSX.
 
 `legacy/` preserves the earlier implementation and design document. Avoid

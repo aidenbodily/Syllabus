@@ -25,9 +25,9 @@ export default function ApplicationsPage({ applications, saveApplications }) {
     setError('');
     setMessage('');
   }
-  function changeStage(item, status) {
+  async function changeStage(item, status) {
     try {
-      saveApplications((items) =>
+      await saveApplications((items) =>
         items.map((record) => (record.id === item.id ? { ...record, status } : record)),
       );
       setError('');

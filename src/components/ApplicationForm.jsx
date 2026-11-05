@@ -7,11 +7,11 @@ import { applicationFromForm, STATUSES } from '../utils/workspace.js';
 export default function ApplicationForm({ record, saveApplications, onClose, onSaved }) {
   const [error, setError] = useState('');
 
-  function save(event) {
+  async function save(event) {
     event.preventDefault();
     try {
       const item = applicationFromForm(new FormData(event.currentTarget), record);
-      saveApplications((items) =>
+      await saveApplications((items) =>
         record.id
           ? items.map((existing) => (existing.id === item.id ? item : existing))
           : [...items, item],
@@ -21,10 +21,10 @@ export default function ApplicationForm({ record, saveApplications, onClose, onS
       setError(error.message);
     }
   }
-  function remove() {
+  async function remove() {
     if (!window.confirm(`Delete the ${record.company} application?`)) return;
     try {
-      saveApplications((items) => items.filter((existing) => existing.id !== record.id));
+      await saveApplications((items) => items.filter((existing) => existing.id !== record.id));
       onSaved('Application deleted.');
     } catch (error) {
       setError(error.message);

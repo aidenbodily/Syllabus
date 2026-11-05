@@ -30,11 +30,11 @@ export default function AnswersPage({ answers, saveAnswers }) {
     setError('');
     setMessage('');
   }
-  function save(event) {
+  async function save(event) {
     event.preventDefault();
     try {
       const item = answerFromForm(new FormData(event.currentTarget), editing);
-      saveAnswers((items) =>
+      await saveAnswers((items) =>
         editing.id
           ? items.map((record) => (record.id === item.id ? item : record))
           : [...items, item],
@@ -55,10 +55,10 @@ export default function AnswersPage({ answers, saveAnswers }) {
       setError('Clipboard access was blocked. Select and copy the answer text instead.');
     }
   }
-  function remove(item) {
+  async function remove(item) {
     if (!window.confirm('Delete this saved answer?')) return;
     try {
-      saveAnswers((items) => items.filter((record) => record.id !== item.id));
+      await saveAnswers((items) => items.filter((record) => record.id !== item.id));
       setError('');
       setMessage('Answer deleted.');
     } catch (error) {

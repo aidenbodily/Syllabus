@@ -3,24 +3,6 @@ export const CATEGORIES = ['About me', 'Experience', 'Behavioral', 'Technical', 
 
 // Separate keys let the React app start with a COPY of same-origin legacy data.
 // All subsequent edits affect only React's keys, leaving the HTML app's data alone.
-export const KEYS = {
-  applications: 'syllabus-react-applications',
-  answers: 'syllabus-react-answers',
-};
-
-export function readRecords(storage, key, legacyKey) {
-  const value = storage.getItem(key) ?? (legacyKey ? storage.getItem(legacyKey) : null);
-  if (value === null) return [];
-  const records = JSON.parse(value);
-  if (!Array.isArray(records)) throw new Error('Saved data must be a list.');
-  if (
-    records.some((record) => !record || typeof record !== 'object' || typeof record.id !== 'string')
-  ) {
-    throw new Error('Saved records could not be read.');
-  }
-  return records;
-}
-
 export function safeLink(value) {
   try {
     const url = new URL(value);

@@ -1,35 +1,65 @@
-import { useRef, useState } from 'react';
-import { readRecords } from '../utils/workspace.js';
+import { useEffect, useRef, useState } from 'react';
 
-// Storage is written before React state changes. A quota/permission error leaves
-// the old list visible and returns an actionable error to the form.
-export function useRecords(key, legacyKey) {
-  const [initial] = useState(() => {
-    try {
-      return { records: readRecords(localStorage, key, legacyKey), error: '' };
-    } catch {
-      return {
-        records: [],
-        error: 'Could not read saved browser data. Existing storage has been left untouched.',
+// Firestore is the source of truth. Existing browser records are intentionally
+// ignored; signing in starts with the authenticated user's cloud collections.
+export function useRecords(uid, collectionName) {
+  const [records, setRecords] = useState([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  const current = useRef([]);
+  const session = useRef({ active: false });
+
+  useEffect(() => {
+    const token = { active: true };
+    session.current = token;
+    current.current = [];
+    setRecords([]);
+    setError('');
+    setLoaded(false);
+
+    if (!uid) {
+      setLoading(false);
+      setLoaded(true);
+      return () => {
+        token.active = false;
       };
     }
-  });
-  const [records, setRecords] = useState(initial.records);
-  const current = useRef(records);
 
-  function saveRecords(update) {
-    // Never replace unreadable saved data with a newly created empty list.
-    if (initial.error)
-      throw new Error('Saved data could not be loaded. Reload before making changes.');
-    const next = typeof update === 'function' ? update(current.current) : update;
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      throw new Error('Could not save. Browser storage may be full or disabled.');
+    setLoading(true);
+    import('../services/firebase.js')
+      .then((service) => service.listUserRecords(uid, collectionName))
+      .then((next) => {
+        if (!token.active) return;
+        current.current = next;
+        setRecords(next);
+        setLoaded(true);
+      })
+      .catch(() => {
+        if (token.active) setError(`Could not load your ${collectionName}.`);
+      })
+      .finally(() => {
+        if (token.active) setLoading(false);
+      });
+
+    return () => {
+      token.active = false;
+    };
+  }, [uid, collectionName]);
+
+  async function saveRecords(update) {
+    if (!uid) throw new Error('Sign in with Google before saving data.');
+    if (loading || !loaded) throw new Error('Your data is not ready. Try again in a moment.');
+    const previous = current.current;
+    const next = typeof update === 'function' ? update(previous) : update;
+    await import('../services/firebase.js').then((service) =>
+      service.replaceUserRecords(uid, collectionName, next, previous),
+    );
+    if (session.current.active) {
+      current.current = next;
+      setRecords(next);
     }
-    current.current = next;
-    setRecords(next);
   }
 
-  return [records, saveRecords, initial.error];
+  return [records, saveRecords, error, loading];
 }

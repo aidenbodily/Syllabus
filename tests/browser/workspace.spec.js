@@ -1,5 +1,41 @@
 import { test, expect } from '@playwright/test';
 
+async function mockFirebase(page) {
+  await page.route('**/mock-resume.pdf', (route) =>
+    route.fulfill({ contentType: 'application/pdf', body: '%PDF-1.4\nSynthetic resume\n%%EOF' }),
+  );
+  await page.route('**/src/services/firebase.js*', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+    const uid = 'test-user';
+    let watcher;
+    let applications = JSON.parse(localStorage.getItem('mock-applications') || '[]');
+    let answers = JSON.parse(localStorage.getItem('mock-answers') || '[]');
+    let resumes = JSON.parse(localStorage.getItem('mock-resumes') || '[]');
+    const persist = () => {
+      localStorage.setItem('mock-applications', JSON.stringify(applications));
+      localStorage.setItem('mock-answers', JSON.stringify(answers));
+      localStorage.setItem('mock-resumes', JSON.stringify(resumes));
+    };
+    export const watchUser = (callback) => { watcher = callback; callback({ uid, email: 'test@example.com' }); return () => {}; };
+    export const signIn = async () => watcher?.({ uid, email: 'test@example.com' });
+    export const logOut = async () => watcher?.(null);
+    export const listUserRecords = async (_, name) => name === 'applications' ? applications : answers;
+    export const replaceUserRecords = async (_, name, next) => { if (name === 'applications') applications = next; else answers = next; persist(); };
+    export const listCloudResumes = async () => resumes;
+    export const saveCloudResumes = async (_, next) => { resumes = next; persist(); };
+    export const deleteCloudResume = async (_, item) => { resumes = resumes.filter((record) => record.id !== item.id); persist(); };
+    export const uploadCloudResume = async (_, item, progress) => { progress(100); const { file, ...metadata } = item; resumes.push({ ...metadata, url: 'http://127.0.0.1:5174/mock-resume.pdf', storagePath: 'mock/' + item.id }); persist(); return resumes.at(-1); };
+  `,
+    }),
+  );
+}
+
+test.beforeEach(async ({ page }) => {
+  await mockFirebase(page);
+});
+
 test('applications create, validate, edit, search, persist, and update dashboard', async ({
   page,
 }) => {
@@ -75,7 +111,7 @@ test('answers create, edit, filter, copy, and delete', async ({ page, context })
   await expect(page.getByRole('heading', { name: 'Find your words once' })).toBeVisible();
 });
 
-test('local resume files validate, persist, edit, download, avoid duplicates, and delete', async ({
+test('cloud resume files validate, persist, edit, download, avoid duplicates, and delete', async ({
   page,
 }) => {
   await page.goto('/#resumes');
@@ -113,19 +149,7 @@ test('local resume files validate, persist, edit, download, avoid duplicates, an
   await expect(page.getByRole('heading', { name: 'No resumes yet' })).toBeVisible();
 });
 
-test('recommendations save once and leave legacy browser records unchanged', async ({ page }) => {
-  const legacy = JSON.stringify([
-    {
-      id: 'legacy-one',
-      company: 'Legacy Example',
-      role: 'Intern',
-      status: 'Saved',
-      deadline: '',
-      notes: '',
-      createdAt: 1,
-    },
-  ]);
-  await page.addInitScript((value) => localStorage.setItem('syllabus-applications', value), legacy);
+test('recommendations save once to the cloud application collection', async ({ page }) => {
   await page.goto('/#recommendations');
   await page.getByLabel('Search opportunities').fill('react');
   await page.getByRole('button', { name: /Save role.*Northstar Labs/ }).click();
@@ -134,8 +158,6 @@ test('recommendations save once and leave legacy browser records unchanged', asy
   await expect(page.getByRole('button', { name: /Saved to applications/ })).toHaveCount(1);
   await page.getByRole('link', { name: 'Applications', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Northstar Labs', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Legacy Example', exact: true })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('syllabus-applications'))).toBe(legacy);
 });
 
 test('all screens fit a phone and navigation supports history', async ({ page }) => {
@@ -164,7 +186,7 @@ test('all screens fit a phone and navigation supports history', async ({ page })
 // Exercise the cloud UI with an in-memory service; this makes no requests or
 // writes to the live Firebase project, but verifies auth, retries, and switching.
 test('cloud library switches accounts, reports errors, and retries', async ({ page }) => {
-  await page.route('**/src/services/firebase.js', (route) =>
+  await page.route('**/src/services/firebase.js*', (route) =>
     route.fulfill({
       contentType: 'application/javascript',
       body: `
@@ -173,6 +195,8 @@ test('cloud library switches accounts, reports errors, and retries', async ({ pa
     export const watchUser = (callback) => { watcher = callback; callback(null); return () => {}; };
     export const signIn = async () => watcher({ uid: 'test-user', email: 'test@example.com' });
     export const logOut = async () => watcher(null);
+    export const listUserRecords = async () => [];
+    export const replaceUserRecords = async () => {};
     export const listCloudResumes = async () => { if (localStorage.getItem('mock-cloud-error')) throw new Error('offline'); return items; };
     export const saveCloudResumes = async (_, next) => { items = next; };
     export const deleteCloudResume = async (_, item) => { items = items.filter((record) => record.id !== item.id); };
@@ -184,7 +208,7 @@ test('cloud library switches accounts, reports errors, and retries', async ({ pa
   await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeEnabled();
   await page.evaluate(() => localStorage.setItem('mock-cloud-error', 'yes'));
   await page.getByRole('button', { name: 'Sign in with Google' }).click();
-  await expect(page.getByRole('alert')).toContainText('Could not load resumes');
+  await expect(page.getByRole('alert').filter({ hasText: 'Could not load resumes' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Upload resume', exact: true })).toBeDisabled();
   await page.evaluate(() => localStorage.removeItem('mock-cloud-error'));
   await page.getByRole('button', { name: 'Reload resumes' }).click();
@@ -203,7 +227,9 @@ test('cloud library switches accounts, reports errors, and retries', async ({ pa
   await page.getByRole('button', { name: 'Delete cloud-upload.pdf', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'cloud-upload.pdf' })).not.toBeVisible();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'No resumes yet' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Make your next move with confidence.' }),
+  ).toBeVisible();
 });
 
 test('batch drop uploads keep exactly one default resume across reloads', async ({ page }) => {
@@ -241,39 +267,23 @@ test('batch drop uploads keep exactly one default resume across reloads', async 
   await expect(page.locator('article h2').first()).toHaveText('one.pdf');
 });
 
-test('a failed browser-storage write preserves the form and reports the error', async ({
-  page,
-}) => {
-  await page.goto('/#applications');
-  await page.evaluate(() => {
-    Storage.prototype.setItem = () => {
-      throw new DOMException('Quota exceeded', 'QuotaExceededError');
-    };
-  });
-  await page.getByRole('button', { name: 'Add application', exact: true }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Company', { exact: true }).fill('Unsaved Example');
-  await dialog.getByLabel('Role', { exact: true }).fill('Intern');
-  await dialog.getByRole('button', { name: 'Save application' }).click();
-  await expect(dialog.getByRole('alert')).toContainText('Could not save');
-  await expect(dialog.getByLabel('Company', { exact: true })).toHaveValue('Unsaved Example');
-  await expect(dialog).toBeVisible();
-});
-
-test('unreadable browser data is not overwritten by a new record', async ({ page }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem('syllabus-react-applications', '{broken-json'),
+test('signed-out users cannot access the workspace', async ({ page }) => {
+  await page.unroute('**/src/services/firebase.js*');
+  await page.route('**/src/services/firebase.js*', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+        export const watchUser = (callback) => { callback(null); return () => {}; };
+        export const signIn = async () => {};
+        export const logOut = async () => {};
+      `,
+    }),
   );
   await page.goto('/#applications');
-  await page.getByRole('button', { name: 'Add application', exact: true }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Company', { exact: true }).fill('New Example');
-  await dialog.getByLabel('Role', { exact: true }).fill('Intern');
-  await dialog.getByRole('button', { name: 'Save application' }).click();
-  await expect(dialog.getByRole('alert')).toContainText('Saved data could not be loaded');
-  expect(await page.evaluate(() => localStorage.getItem('syllabus-react-applications'))).toBe(
-    '{broken-json',
-  );
+  await expect(
+    page.getByRole('heading', { name: 'Make your next move with confidence.' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
 });
 
 test('theme starts light, toggles to dark, and is remembered after reload', async ({ page }) => {

@@ -7,7 +7,7 @@ StrictMode and imports `src/styles/index.css`. Vite compiles React and Tailwind
 into `dist/`. The build contains the React app and the public logo; the old HTML,
 CSS, and DOM-rendering scripts are archived under `legacy/` outside the build.
 
-`App.jsx` connects browser storage, Firebase sign-in, and the resume library,
+`App.jsx` connects Google sign-in, Firebase data services, and the resume library,
 then renders `Workspace.jsx`. `Workspace` owns hash-based navigation (direct
 links, refreshes, Back/Forward) and passes each page its data and actions as
 props. The demo in `demos/` renders the same `Workspace` with in-memory sample
@@ -22,28 +22,24 @@ data, so it never loads storage or Firebase.
   states, and a native modal dialog.
 - `src/hooks/`: collection persistence, Firebase authentication, and the resume
   workflow (load, upload, edit, delete, retry, progress).
-- `src/services/`: Firebase SDK and IndexedDB operations. Pages do not call the
+- `src/services/`: Firebase SDK operations. Pages do not call the
   database directly.
 - `src/utils/`: record parsing, form validation, safe external links, dates,
   file-type/size validation, searching, and sorting.
 
 ## Data
 
-Applications and answers use separate `syllabus-react-*` localStorage keys.
-The app initially reads a copy of the original HTML app's data when its old
-keys are accessible on the same browser origin. React never writes those old
-keys. The keys used by the earlier parallel React app are unchanged.
-
-Signed-out resumes use the `syllabus-react-resumes` IndexedDB database so both
-metadata and file bytes survive refreshes. Signing in switches to the user's
-existing Firebase resume library. Signing out restores the local library; it
-does not delete local files or upload them automatically.
+Applications, answers, and resume metadata use separate authenticated Firestore
+collections under `users/{uid}`. Resume file bytes use matching Firebase
+Storage paths. The app requires Google sign-in before the workspace is shown;
+there is no local application, answer, or resume fallback.
 
 Cloud resume metadata is stored in `users/{uid}/resumes/{id}` and file bytes in
 the matching Firebase Storage path. The Firebase service uses the existing
 project's public web configuration, with optional `.env.local` overrides. The
-underlying Firestore/Storage security rules and authorized domains are managed
-separately. No deployment or remote configuration changes are made by the app.
+repository includes `firestore.rules` and `storage.rules`; they must be deployed
+after review. Authorized domains and Google provider settings remain Firebase
+Console configuration.
 
 Resume uploads validate PDF/DOC/DOCX types, nonempty files, and a 10 MB limit.
 UI updates follow successful persistence. Default-resume edits are saved as a
