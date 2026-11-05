@@ -21,7 +21,7 @@ function currentPage() {
 }
 
 // Workspace renders every screen from the data and actions it receives. The
-// real app (App.jsx) supplies browser storage and Firebase; the demo supplies
+// The real app (App.jsx) supplies authenticated Firebase data; the demo supplies
 // in-memory sample data. Pages never call storage or Firebase directly.
 export default function Workspace({
   applications,
@@ -31,6 +31,7 @@ export default function Workspace({
   auth,
   library,
   loadError,
+  recordsLoading,
   theme,
   onToggleTheme,
 }) {
@@ -67,6 +68,7 @@ export default function Workspace({
     >
       <Notice error>{auth.error}</Notice>
       <Notice error>{loadError}</Notice>
+      {recordsLoading && <Notice>Loading your workspace…</Notice>}
       {page === 'dashboard' && (
         <DashboardPage
           applications={applications}

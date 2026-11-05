@@ -7,30 +7,9 @@ import {
   dueLabel,
   upcomingApplications,
   filterResumes,
-  KEYS,
-  readRecords,
   safeLink,
   validateResume,
 } from '../src/utils/workspace.js';
-
-test('copies same-origin legacy records without writing to legacy keys', () => {
-  const saved = JSON.stringify([{ id: 'one', company: 'Example' }]);
-  const values = new Map([['syllabus-applications', saved]]);
-  const storage = { getItem: (key) => values.get(key) ?? null };
-  assert.deepEqual(readRecords(storage, KEYS.applications, 'syllabus-applications'), [
-    { id: 'one', company: 'Example' },
-  ]);
-  assert.equal(values.size, 1);
-  assert.equal(values.get('syllabus-applications'), saved);
-  values.set(KEYS.applications, '[]');
-  assert.deepEqual(readRecords(storage, KEYS.applications, 'syllabus-applications'), []);
-});
-
-test('invalid persisted collections fail explicitly without modifying them', () => {
-  assert.throws(() => readRecords({ getItem: () => '{invalid' }, 'key'));
-  assert.throws(() => readRecords({ getItem: () => '{}' }, 'key'), /list/);
-  assert.throws(() => readRecords({ getItem: () => '[null, {"id": "valid"}]' }, 'key'), /records/);
-});
 
 test('application form trims fields, preserves identifiers, and rejects unsafe links', () => {
   const data = new FormData();

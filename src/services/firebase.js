@@ -49,10 +49,32 @@ export const watchUser = (callback, onError) => onAuthStateChanged(auth, callbac
 export const signIn = () => signInWithPopup(auth, new GoogleAuthProvider());
 export const logOut = () => signOut(auth);
 
-function resumes(uid) {
+function userCollection(uid, name) {
   if (!uid || uid !== auth.currentUser?.uid)
-    throw new Error('Sign in again to access these resumes.');
-  return collection(database, 'users', uid, 'resumes');
+    throw new Error('Sign in again to access your workspace.');
+  return collection(database, 'users', uid, name);
+}
+
+export async function listUserRecords(uid, name) {
+  const snapshot = await getDocs(userCollection(uid, name));
+  return snapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
+}
+
+export async function replaceUserRecords(uid, name, next, previous) {
+  const records = userCollection(uid, name);
+  const oldById = new Map(previous.map((item) => [item.id, item]));
+  const nextIds = new Set(next.map((item) => item.id));
+  const batch = writeBatch(database);
+
+  next.forEach((item) => batch.set(doc(records, item.id), item));
+  oldById.forEach((_, id) => {
+    if (!nextIds.has(id)) batch.delete(doc(records, id));
+  });
+  await batch.commit();
+}
+
+function resumes(uid) {
+  return userCollection(uid, 'resumes');
 }
 
 export async function listCloudResumes(uid) {

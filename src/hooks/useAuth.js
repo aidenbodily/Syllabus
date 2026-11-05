@@ -29,7 +29,7 @@ export function useAuth() {
       })
       .catch(() => {
         if (active) {
-          setError('Cloud sign-in is unavailable. Your local workspace still works.');
+          setError('Cloud sign-in is unavailable. Try again when Firebase is available.');
           setReady(true);
         }
       });

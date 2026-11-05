@@ -60,7 +60,7 @@ when signed out, or in the existing Firebase project when signed in.
 - [x] Track internships and applications locally
 - [x] Record application status, dates, links, and notes
 - [x] Store commonly used answers for reuse
-- [x] Google sign-in and Firebase resume storage
+- [x] Google sign-in and Firebase storage for applications, answers, and resumes
 - [x] Upload, edit, tag, search, open, download, and delete resumes
 - [x] Filter or search saved applications and answers
 - [ ] Explore internship discovery from approved external sources
@@ -86,13 +86,13 @@ The team communicates through Discord.
 index.html       Vite entry point that mounts React
 public/         Logo, fonts, and other static assets
 src/
-  App.jsx        Connects browser storage, sign-in, and resumes
+  App.jsx        Connects Google sign-in, Firebase data, and resumes
   Workspace.jsx  Hash navigation and the current page
   main.jsx       React entry point
   components/    Reusable layout, cards, form fields, and dialogs
   pages/         Dashboard, applications, answers, resumes, recommendations
   hooks/         Browser persistence, authentication, resume operations
-  services/      Firebase and IndexedDB access
+  services/      Firebase access
   styles/        Fonts, colors, and component styles
   utils/         Validation, filtering, date and file formatting
 tests/           Unit, browser, and production tests
