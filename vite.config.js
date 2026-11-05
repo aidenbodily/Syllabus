@@ -1,6 +1,2 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-
-export default defineConfig({
-  plugins: [react()],
-});
+// Future Vite configuration.
+// Add the React and Tailwind plugins plus any approved development settings.
