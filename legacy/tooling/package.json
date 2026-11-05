@@ -1,0 +1,10 @@
+{
+  "name": "syllabus",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Placeholder manifest for the future Vite, React, Tailwind CSS, and Firebase application.",
+  "dependencies": {
+    "firebase": "^13.1.0"
+  }
+}

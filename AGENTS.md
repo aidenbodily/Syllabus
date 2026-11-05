@@ -3,12 +3,12 @@
 ## Project purpose
 
 Syllabus is a team web application for organizing internship applications and
-reusing common application answers. The planned stack is Vite, React, Tailwind
+reusing common application answers. The implemented stack is Vite, React, Tailwind
 CSS, and Firebase.
 
-The repository is currently in its planning and scaffolding phase. Do not turn
-placeholder files into a working application unless a task explicitly asks for
-implementation.
+The main app runs from the repository root with `npm run dev`. Product screens
+live in `src/pages/`. The previous HTML app is preserved in `legacy/`; do not
+edit the archive when implementing changes to the React app.
 
 ## Product priorities
 
@@ -35,14 +35,17 @@ implementation.
 - Make architectural decisions that fit the intended product rather than adding
   temporary code that is known to require replacement.
 
-## Planned architecture
+## Architecture
 
 - `src/components/`: reusable interface components.
 - `src/pages/`: route-level screens.
 - `src/services/`: Firebase and other external-service boundaries.
+- `src/hooks/`: state, authentication, and persistence workflows.
+- `src/utils/`: validation, filtering, and formatting helpers.
 - `src/styles/`: shared styles and Tailwind entry points.
 - `public/`: static public assets.
 - `docs/`: architecture, contribution, and team documentation.
+- `legacy/`: archived HTML application, earlier scaffold, and tooling snapshots.
 
 Keep Firebase calls out of presentation components. Components should receive
 data through props or focused hooks/services so the interface can be tested
@@ -81,9 +84,10 @@ without a live Firebase project.
 
 ## Verification expectations
 
-Once implementation begins, every code change should run the available format,
-lint, test, and build commands before handoff. New behavior should include an
-appropriate test. Report any check that could not be run and explain why.
+Run `npm run check` before handoff. For workflow or navigation changes, also run
+`npm run test:browser` and `npm run test:production`. Browser tests use installed
+Google Chrome and simulate cloud operations without writing to the live Firebase
+project. Report any check that could not be run and explain why.
 
 A feature is complete only when its required behavior works, failure states are
 handled, relevant tests pass, and user-facing documentation is current.

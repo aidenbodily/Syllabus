@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Internship application tracker in Syllabus">
+    <title>Syllabus | Application Tracker</title>
+    <link rel="stylesheet" href="../../public/css/index.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="Syllabus home"><img src="images/syllabusLogo.png" alt=""><span>Syllabus</span></a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="./index.html">Home</a>
+        <a class="is-active" href="./tracker.html" aria-current="page">Tracker</a>
+        <a href="./recommendations.html">Recommendations</a>
+      </nav>
+    </header>
+
+    <main class="page-shell">
+      <section class="page-intro tracker-intro" aria-labelledby="tracker-title">
+        <div><p class="eyebrow">Application tracker</p><h1 id="tracker-title">Keep every application moving.</h1><p class="intro-copy">A simple place to see what you have applied for and what needs attention next.</p></div>
+        <button class="upload-button" id="show-form" type="button">Add application</button>
+      </section>
+
+      <form class="add-application-form" id="application-form" hidden>
+        <label>Company<input id="company-name" name="company" required placeholder="Example Company"></label>
+        <label>Role<input id="role-name" name="role" required placeholder="Software Engineering Intern"></label>
+        <button class="secondary-button" type="submit">Add to tracker</button>
+      </form>
+
+      <section class="tracker-panel" aria-labelledby="application-list-heading">
+        <div class="section-heading page-section-heading"><div><h2 id="application-list-heading">Your applications</h2><p>Update a status as your search progresses.</p></div><span class="resume-count" id="application-count">3 applications</span></div>
+        <div class="application-table-heading" aria-hidden="true"><span>Company and role</span><span>Date added</span><span>Status</span></div>
+        <div class="application-list" id="application-list">
+          <article class="application-row"><div class="application-company"><span class="company-mark" aria-hidden="true">N</span><div><h3>Northstar Labs</h3><p>Software Engineering Intern</p></div></div><p class="application-date">May 12, 2027</p><label class="status-control"><span class="visually-hidden">Status for Northstar Labs</span><select><option>Applied</option><option>Interested</option><option>Interview</option><option>Offer</option><option>Rejected</option></select></label></article>
+          <article class="application-row"><div class="application-company"><span class="company-mark" aria-hidden="true">S</span><div><h3>Summit Systems</h3><p>Frontend Developer Intern</p></div></div><p class="application-date">May 18, 2027</p><label class="status-control"><span class="visually-hidden">Status for Summit Systems</span><select><option>Interview</option><option>Interested</option><option>Applied</option><option>Offer</option><option>Rejected</option></select></label></article>
+          <article class="application-row"><div class="application-company"><span class="company-mark" aria-hidden="true">C</span><div><h3>Canyon Data</h3><p>Web Applications Intern</p></div></div><p class="application-date">June 2, 2027</p><label class="status-control"><span class="visually-hidden">Status for Canyon Data</span><select><option>Interested</option><option>Applied</option><option>Interview</option><option>Offer</option><option>Rejected</option></select></label></article>
+        </div>
+      </section>
+    </main>
+    <script src="../../public/js/tracker.js"></script>
+  </body>
+</html>
