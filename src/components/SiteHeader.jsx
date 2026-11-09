@@ -6,7 +6,9 @@ export default function SiteHeader({ activePage }) {
         <span>Syllabus</span>
       </a>
       <nav className="site-nav" aria-label="Primary navigation">
-        <button id="sign-in-button" type="button">Sign in</button>
+        <button id="sign-in-button" type="button">
+          Sign in
+        </button>
         {['dashboard', 'applications', 'answers', 'resumes'].map((page) => (
           <a
             className={activePage === page ? 'is-active' : ''}

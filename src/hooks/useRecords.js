@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { recordLoadError } from '../utils/recordErrors.js';
 
 // Firestore is the source of truth. Existing browser records are intentionally
 // ignored; signing in starts with the authenticated user's cloud collections.
@@ -7,6 +8,7 @@ export function useRecords(uid, collectionName) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
+  const [revision, setRevision] = useState(0);
   const current = useRef([]);
   const session = useRef({ active: false });
 
@@ -35,8 +37,8 @@ export function useRecords(uid, collectionName) {
         setRecords(next);
         setLoaded(true);
       })
-      .catch(() => {
-        if (token.active) setError(`Could not load your ${collectionName}.`);
+      .catch((error) => {
+        if (token.active) setError(recordLoadError(error, collectionName));
       })
       .finally(() => {
         if (token.active) setLoading(false);
@@ -45,21 +47,29 @@ export function useRecords(uid, collectionName) {
     return () => {
       token.active = false;
     };
-  }, [uid, collectionName]);
+  }, [uid, collectionName, revision]);
 
   async function saveRecords(update) {
     if (!uid) throw new Error('Sign in with Google before saving data.');
-    if (loading || !loaded) throw new Error('Your data is not ready. Try again in a moment.');
+    if (loading || !loaded)
+      throw new Error(error || `Your ${collectionName} are still loading. Try again in a moment.`);
+    const token = session.current;
+    if (!token.active) throw new Error('Your workspace changed. Retry loading before saving.');
     const previous = current.current;
     const next = typeof update === 'function' ? update(previous) : update;
     await import('../services/firebase.js').then((service) =>
       service.replaceUserRecords(uid, collectionName, next, previous),
     );
-    if (session.current.active) {
+    if (token.active) {
       current.current = next;
       setRecords(next);
     }
   }
 
-  return [records, saveRecords, error, loading];
+  function reload() {
+    session.current.active = false;
+    setRevision((value) => value + 1);
+  }
+
+  return [records, saveRecords, error, loading, reload];
 }

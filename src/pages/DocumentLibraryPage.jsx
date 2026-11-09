@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
+import { LoadingIndicator } from '../components/Loading.jsx';
 import {
   EmptyState,
   Field,
@@ -191,9 +192,7 @@ export default function DocumentLibraryPage({ library, user }) {
         </button>
       )}
       {library.loading ? (
-        <p role="status" className="empty-state muted">
-          Loading resumes…
-        </p>
+        <LoadingIndicator className="empty-state muted">Loading resumes…</LoadingIndicator>
       ) : (
         <>
           {!visible.length && (
