@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AppLayout from './components/AppLayout.jsx';
+import { LoadingIndicator } from './components/Loading.jsx';
 import { Notice } from './components/Shared.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import ApplicationsPage from './pages/ApplicationsPage.jsx';
@@ -32,6 +33,8 @@ export default function Workspace({
   library,
   loadError,
   recordsLoading,
+  applicationsReady = true,
+  onRetryRecords,
   theme,
   onToggleTheme,
 }) {
@@ -67,8 +70,24 @@ export default function Workspace({
       onToggleTheme={onToggleTheme}
     >
       <Notice error>{auth.error}</Notice>
-      <Notice error>{loadError}</Notice>
-      {recordsLoading && <Notice>Loading your workspace…</Notice>}
+      {loadError && (
+        <Notice error>
+          {loadError}{' '}
+          {onRetryRecords && (
+            <button
+              className="text-button"
+              type="button"
+              disabled={recordsLoading}
+              onClick={onRetryRecords}
+            >
+              Retry loading workspace
+            </button>
+          )}
+        </Notice>
+      )}
+      {recordsLoading && (
+        <LoadingIndicator className="notice">Loading your workspace…</LoadingIndicator>
+      )}
       {page === 'dashboard' && (
         <DashboardPage
           applications={applications}
@@ -84,7 +103,13 @@ export default function Workspace({
         <DocumentLibraryPage key={auth.user?.uid || 'local'} library={library} user={auth.user} />
       )}
       {page === 'recommendations' && (
-        <RecommendationsPage applications={applications} saveApplications={saveApplications} />
+        <RecommendationsPage
+          key={auth.user?.uid || 'demo'}
+          applications={applications}
+          saveApplications={saveApplications}
+          applicationsReady={applicationsReady}
+          library={library}
+        />
       )}
     </AppLayout>
   );

@@ -1,3 +1,5 @@
+import { Spinner } from '../components/Loading.jsx';
+
 export default function SignInPage({ auth }) {
   return (
     <main className="auth-state auth-landing">
@@ -83,9 +85,13 @@ export default function SignInPage({ auth }) {
             disabled={auth.busy}
             onClick={auth.authenticate}
           >
-            <span className="google-mark" aria-hidden="true">
-              G
-            </span>
+            {auth.busy ? (
+              <Spinner />
+            ) : (
+              <span className="google-mark" aria-hidden="true">
+                G
+              </span>
+            )}
             {auth.busy ? 'Signing in…' : 'Sign in with Google'}
           </button>
           <p className="auth-disclaimer">
