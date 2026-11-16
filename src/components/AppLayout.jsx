@@ -49,7 +49,7 @@ function ThemeToggle({ theme, onToggle, compact = false }) {
       onClick={onToggle}
     >
       <Icon name={dark ? 'sun' : 'moon'} size={compact ? 20 : 16} />
-      {!compact && 'Dark mode'}
+      {!compact && (dark ? 'Light mode' : 'Dark mode')}
     </button>
   );
 }
