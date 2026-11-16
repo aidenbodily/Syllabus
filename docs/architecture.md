@@ -16,7 +16,7 @@ data, so it never loads storage or Firebase.
 ## Component boundaries
 
 - `src/pages/`: dashboard, application tracker, answer library, document library,
-  and sample recommendations.
+  and live job discovery.
 - `src/components/`: shared layout (sidebar and mobile menu), the application
   form, answer cards, icons, accessible form fields, status/error notices, empty
   states, and a native modal dialog.
@@ -51,9 +51,11 @@ Application/answer saves report quota and permission failures. Unreadable saved
 data is left untouched and cannot be overwritten by an empty replacement list.
 External job links accept only HTTP(S), and user content renders through JSX.
 
-Recommendations currently use explicitly fictional sample listings. Saving one
-adds it to the real application tracker and prevents duplicates. Live internship
-discovery is a separate product/backend task.
+Discover now submits live queries through a hook/service to a bounded Node job
+search API. Nine public interfaces supply 123 configured feeds;
+results default to US locations, rank internships first and preserve source links. Saving a role uses the
+existing authenticated application collection. See [job search](job-search.md)
+for source coverage, ranking and production API hosting requirements.
 
 ## Preserved implementation
 
@@ -62,3 +64,13 @@ are preserved under `legacy/src/` and `legacy/public/`, retaining their original
 relative paths. Earlier package and build configurations are in `legacy/tooling/`;
 earlier architecture notes are in `legacy/docs/`. The old standalone `react/`
 source has been consolidated into the main `src/` tree.
+
+Resume matching uses a pure shared skill vocabulary in `shared/jobMatch.js`.
+`useResumeMatch` reads the selected uploaded file via the browser-only resumeText
+service. PDF and DOCX workers produce plain text; only canonical skill IDs reach
+the Node search API. The search API ranks cached candidates before slicing the
+100-result batch. No file parsing or Firebase calls live in page components.
+
+Sparse community postings use a bounded background original-posting reader. It
+accepts supported public ATS routes only, shares the sixteen-request feed budget,
+caches public descriptions and updates rank/degree evidence on polling.

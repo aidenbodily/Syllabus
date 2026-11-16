@@ -1,22 +1,36 @@
+import { useJobFeedWarmup } from './hooks/useJobFeedWarmup.js';
 import Workspace from './Workspace.jsx';
 import { useAuth } from './hooks/useAuth.js';
 import { useRecords } from './hooks/useRecords.js';
 import { useResumes } from './hooks/useResumes.js';
 import { useTheme } from './hooks/useTheme.js';
 import SignInPage from './pages/SignInPage.jsx';
+import { LoadingIndicator } from './components/Loading.jsx';
 
 export default function App() {
+  useJobFeedWarmup();
   const auth = useAuth();
   const uid = auth.user?.uid || null;
-  const [applications, saveApplications, applicationError, applicationsLoading] = useRecords(
+  const [
+    applications,
+    saveApplications,
+    applicationError,
+    applicationsLoading,
+    reloadApplications,
+  ] = useRecords(uid, 'applications');
+  const [answers, saveAnswers, answerError, answersLoading, reloadAnswers] = useRecords(
     uid,
-    'applications',
+    'answers',
   );
-  const [answers, saveAnswers, answerError, answersLoading] = useRecords(uid, 'answers');
   const library = useResumes(auth.user);
   const [theme, toggleTheme] = useTheme();
 
-  if (!auth.ready) return <div className="auth-state">Restoring your sign-in…</div>;
+  if (!auth.ready)
+    return (
+      <div className="auth-state">
+        <LoadingIndicator>Restoring your sign-in…</LoadingIndicator>
+      </div>
+    );
   if (!auth.user) return <SignInPage auth={auth} />;
 
   return (
@@ -29,6 +43,11 @@ export default function App() {
       library={library}
       loadError={applicationError || answerError}
       recordsLoading={applicationsLoading || answersLoading}
+      applicationsReady={!applicationsLoading && !applicationError}
+      onRetryRecords={() => {
+        reloadApplications();
+        reloadAnswers();
+      }}
       theme={theme}
       onToggleTheme={toggleTheme}
     />

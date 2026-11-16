@@ -1,3 +1,4 @@
+import { useJobFeedWarmup } from '../../src/hooks/useJobFeedWarmup.js';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Workspace from '../../src/Workspace.jsx';
@@ -75,6 +76,7 @@ function useMemoryLibrary() {
 }
 
 function Demo() {
+  useJobFeedWarmup();
   // A state setter accepts a list or an updater, like the app's save functions.
   const [applications, saveApplications] = useState(sampleApplications);
   const [answers, saveAnswers] = useState(sampleAnswers);
