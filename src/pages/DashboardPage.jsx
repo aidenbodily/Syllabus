@@ -8,7 +8,22 @@ import {
   dueLabel,
   STATUSES,
   upcomingApplications,
+  analyticsForApplications,
 } from '../utils/workspace.js';
+
+function Analytics({ applications }) {
+  const values = analyticsForApplications(applications);
+  const metrics = [
+    ['Response rate', values.responseRate, `${values.responded} responses`],
+    ['Interview rate', values.interviewRate, `${values.interviews} interviews`],
+    ['Offer rate', values.offerRate, `${values.offers} offers`],
+  ];
+  return <section className="panel analytics-panel" aria-labelledby="analytics-heading">
+    <div className="panel-heading"><div><h2 id="analytics-heading">Search analytics</h2><p>How your applications are moving through the pipeline.</p></div></div>
+    <div className="analytics-grid">{metrics.map(([label, value, detail]) => <div className="analytics-metric" key={label}><strong>{value}%</strong><span>{label}</span><small>{detail} of {values.total} applications</small></div>)}</div>
+    <p className="panel-footnote">Response rate includes Interviewing, Offer, and Rejected applications.</p>
+  </section>;
+}
 
 function MetricStrip({ applications }) {
   const values = [
@@ -279,6 +294,7 @@ export default function DashboardPage({ applications, saveApplications, firstNam
         <Pipeline applications={applications} />
         <OnYourRadar applications={applications} onEdit={edit} />
         <Preparation applications={applications} />
+        <Analytics applications={applications} />
       </div>
       {editing && (
         <ApplicationForm

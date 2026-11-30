@@ -22,6 +22,10 @@ export default function App() {
     uid,
     'answers',
   );
+  const [templates, saveTemplates, templateError, templatesLoading, reloadTemplates] = useRecords(
+    uid,
+    'templates',
+  );
   const library = useResumes(auth.user);
   const [theme, toggleTheme] = useTheme();
 
@@ -41,13 +45,16 @@ export default function App() {
       saveAnswers={saveAnswers}
       auth={auth}
       library={library}
-      loadError={applicationError || answerError}
-      recordsLoading={applicationsLoading || answersLoading}
+      loadError={applicationError || answerError || templateError}
+      recordsLoading={applicationsLoading || answersLoading || templatesLoading}
       applicationsReady={!applicationsLoading && !applicationError}
       onRetryRecords={() => {
         reloadApplications();
         reloadAnswers();
+        reloadTemplates();
       }}
+      templates={templates}
+      saveTemplates={saveTemplates}
       theme={theme}
       onToggleTheme={toggleTheme}
     />

@@ -7,14 +7,18 @@ import ApplicationsPage from './pages/ApplicationsPage.jsx';
 import AnswersPage from './pages/AnswersPage.jsx';
 import DocumentLibraryPage from './pages/DocumentLibraryPage.jsx';
 import RecommendationsPage from './pages/RecommendationsPage.jsx';
+import TemplatesPage from './pages/TemplatesPage.jsx';
+import CalendarPage from './pages/CalendarPage.jsx';
 
-const pageNames = ['dashboard', 'applications', 'answers', 'resumes', 'recommendations'];
+const pageNames = ['dashboard', 'applications', 'calendar', 'answers', 'templates', 'resumes', 'recommendations'];
 const titles = {
   dashboard: 'Overview',
   applications: 'Applications',
   answers: 'Answer library',
   resumes: 'Resumes',
   recommendations: 'Discover',
+  templates: 'Email templates',
+  calendar: 'Calendar',
 };
 function currentPage() {
   const hash = window.location.hash.slice(1);
@@ -37,6 +41,8 @@ export default function Workspace({
   onRetryRecords,
   theme,
   onToggleTheme,
+  templates,
+  saveTemplates,
 }) {
   const [page, setPage] = useState(currentPage);
 
@@ -96,9 +102,11 @@ export default function Workspace({
         />
       )}
       {page === 'applications' && (
-        <ApplicationsPage applications={applications} saveApplications={saveApplications} />
+        <ApplicationsPage applications={applications} saveApplications={saveApplications} templates={templates} />
       )}
+      {page === 'calendar' && <CalendarPage applications={applications} />}
       {page === 'answers' && <AnswersPage answers={answers} saveAnswers={saveAnswers} />}
+      {page === 'templates' && <TemplatesPage templates={templates} saveTemplates={saveTemplates} />}
       {page === 'resumes' && (
         <DocumentLibraryPage key={auth.user?.uid || 'local'} library={library} user={auth.user} />
       )}

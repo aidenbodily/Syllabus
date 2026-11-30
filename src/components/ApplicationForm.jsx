@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Field, Modal, Notice } from './Shared.jsx';
-import { applicationFromForm, STATUSES } from '../utils/workspace.js';
+import { applicationCalendarEvents, applicationFromForm, STATUSES } from '../utils/workspace.js';
 import { recordSaveError } from '../utils/recordErrors.js';
 
 // Add or edit one application. Validation and storage errors stay inside the
 // dialog so the user's typed values are never lost.
 export default function ApplicationForm({ record, saveApplications, onClose, onSaved }) {
+  const event = applicationCalendarEvents(record)[0];
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -81,6 +82,22 @@ export default function ApplicationForm({ record, saveApplications, onClose, onS
         </Field>
         <Field label="Notes" className="full-field">
           <textarea name="notes" rows={3} maxLength={500} defaultValue={record.notes || ''} />
+        </Field>
+        <div className="full-field form-section-heading">
+          <h3>Interview details</h3>
+          <p>Add these when an interview is scheduled.</p>
+        </div>
+        <Field label="Interview date and time">
+          <input name="interviewAt" type="datetime-local" defaultValue={event?.start || record.interviewAt || ''} />
+        </Field>
+        <Field label="Duration (minutes)">
+          <input name="interviewDuration" type="number" min="15" max="480" step="15" defaultValue={event?.duration || record.interviewDuration || 45} />
+        </Field>
+        <Field label="Interview venue" className="full-field">
+          <input name="interviewLocation" maxLength={160} placeholder="Video link, office, or phone" defaultValue={event?.location || record.interviewLocation || ''} />
+        </Field>
+        <Field label="Interview preparation" className="full-field">
+          <textarea name="interviewNotes" rows={2} maxLength={500} placeholder="Who you are meeting and what to prepare" defaultValue={event?.notes || record.interviewNotes || ''} />
         </Field>
         <div className="full-field">
           <Notice error>{error}</Notice>

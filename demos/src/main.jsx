@@ -3,7 +3,7 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Workspace from '../../src/Workspace.jsx';
 import { validateResume } from '../../src/utils/workspace.js';
-import { sampleAnswers, sampleApplications, sampleResumes, sampleUser } from './sampleData.js';
+import { sampleAnswers, sampleApplications, sampleResumes, sampleTemplates, sampleUser } from './sampleData.js';
 import '../../src/styles/index.css';
 
 // Mirrors the operations the resume page expects from useResumes, in memory.
@@ -80,6 +80,7 @@ function Demo() {
   // A state setter accepts a list or an updater, like the app's save functions.
   const [applications, saveApplications] = useState(sampleApplications);
   const [answers, saveAnswers] = useState(sampleAnswers);
+  const [templates, saveTemplates] = useState(sampleTemplates);
   const [user, setUser] = useState(sampleUser);
   const library = useMemoryLibrary();
   const [theme, setTheme] = useState('light');
@@ -96,6 +97,8 @@ function Demo() {
       saveApplications={saveApplications}
       answers={answers}
       saveAnswers={saveAnswers}
+      templates={templates}
+      saveTemplates={saveTemplates}
       auth={auth}
       library={library}
       theme={theme}
