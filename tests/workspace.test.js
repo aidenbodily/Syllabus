@@ -2,13 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   answerFromForm,
+  analyticsForApplications,
   applicationFromForm,
+  calendarEventForApplication,
   daysUntil,
   dueLabel,
   upcomingApplications,
   filterResumes,
   needsAttention,
+  interpolateTemplate,
   safeLink,
+  templateFromForm,
   validateResume,
 } from '../src/utils/workspace.js';
 import { stampChangedRecords } from '../src/hooks/useRecords.js';
@@ -137,4 +141,46 @@ test('upcoming applications skip past, undated, and rejected roles, soonest firs
     upcomingApplications(records, today).map((item) => item.id),
     ['today', 'later'],
   );
+});
+
+test('email templates validate fields and replace application placeholders', () => {
+  const data = new FormData();
+  data.set('name', 'Interview thanks');
+  data.set('type', 'Interview thank-you');
+  data.set('subject', 'Thanks for meeting at {{company}}');
+  data.set('body', 'Hello {{role}} candidate at {{company}} in {{location}}.');
+  const template = templateFromForm(data);
+  assert.equal(template.type, 'Interview thank-you');
+  assert.equal(
+    interpolateTemplate(template.body, { company: 'Example', role: 'Engineering', location: 'Remote' }),
+    'Hello Engineering candidate at Example in Remote.',
+  );
+  data.set('type', 'Invalid');
+  assert.throws(() => templateFromForm(data), /template type/);
+});
+
+test('application analytics calculate response, interview, and offer rates', () => {
+  const values = analyticsForApplications([
+    { status: 'Applied' },
+    { status: 'Interviewing' },
+    { status: 'Offer' },
+    { status: 'Rejected' },
+  ]);
+  assert.deepEqual(
+    { response: values.responseRate, interview: values.interviewRate, offer: values.offerRate },
+    { response: 75, interview: 25, offer: 25 },
+  );
+  assert.equal(analyticsForApplications([]).offerRate, 0);
+});
+
+test('calendar events include interview timing, location, and a reminder', () => {
+  const event = calendarEventForApplication({
+    id: 'one', company: 'Example', role: 'Engineering Intern', interviewAt: '2026-12-01T10:00', interviewDuration: 60,
+    interviewLocation: 'Video call', interviewNotes: 'Meet the team',
+  });
+  assert.match(event, /DTSTART:20261201T100000/);
+  assert.match(event, /DTEND:20261201T110000/);
+  assert.match(event, /LOCATION:Video call/);
+  assert.match(event, /TRIGGER:-PT30M/);
+  assert.equal(calendarEventForApplication({}), null);
 });

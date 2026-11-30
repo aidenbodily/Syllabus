@@ -41,8 +41,13 @@ checks the compiled app through Vite's preview server.
 - Overview: application totals, the next upcoming deadline, the next four
   deadlines, a stage pipeline, recent roles, and preparation links.
 - Applications: add, edit, delete, stages (also changeable inline), deadlines,
-  location, notes, job links, search, and filtering.
+  location, notes, job links, interview scheduling, calendar `.ics` export,
+  search, and filtering.
+- Calendar: monthly view of scheduled interviews and an upcoming-interview list.
 - Answers: add, edit, delete, categories, search, filtering, and clipboard copy.
+- Email templates: reusable follow-up and interview thank-you templates with
+  application placeholders, editable drafts, and clipboard copy.
+- Overview analytics: derived response, interview, and offer rates.
 - Resumes: Firebase-persistent files, picker/drop uploads, validation, duplicate
   prevention, search, sorting, tags, default resume, open/download, edit, delete.
 - Firebase: Google sign-in and sign-out; authenticated applications, answers,
@@ -87,8 +92,9 @@ directly. Hash navigation supports refreshes and browser Back/Forward.
 
 ## Data and Firebase behavior
 
-The workspace requires Google sign-in. Applications and answers are stored in
-Firestore under `users/{uid}/applications` and `users/{uid}/answers`. Resume
+The workspace requires Google sign-in. Applications, answers, and email
+templates are stored in Firestore under `users/{uid}/applications`,
+`users/{uid}/answers`, and `users/{uid}/templates`. Resume
 metadata is stored under `users/{uid}/resumes`, and resume files use matching
 Firebase Storage paths. Existing browser data is intentionally discarded rather
 than migrated; the app does not read the old localStorage keys or IndexedDB

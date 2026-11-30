@@ -24,6 +24,10 @@ export const sampleApplications = [
     location: 'Boise, ID',
     link: 'https://example.com/cedar-robotics',
     notes: 'Technical interview on Thursday. Review the team’s robotics projects.',
+    interviewAt: `${inDays(3)}T10:30`,
+    interviewDuration: 60,
+    interviewLocation: 'Video call',
+    interviewNotes: 'Prepare questions about the robotics team.',
     createdAt: created(2),
   },
   {
@@ -79,6 +83,10 @@ export const sampleApplications = [
     location: 'Remote',
     link: '',
     notes: 'Prepare questions about the research team’s development process.',
+    interviewAt: `${inDays(9)}T14:00`,
+    interviewDuration: 45,
+    interviewLocation: 'Research lab video call',
+    interviewNotes: 'Review recent publications.',
     createdAt: created(12),
   },
   {
@@ -129,6 +137,27 @@ export const sampleAnswers = [
     answer:
       'I helped build a tool that keeps applications, deadlines, and reusable answers in one workspace. I learned how much clear naming, accessible forms, and thoughtful error handling matter to the person using a product.',
     createdAt: created(8),
+  },
+];
+
+export const sampleTemplates = [
+  {
+    id: 'demo-follow-up',
+    name: 'Application follow-up',
+    type: 'Follow-up',
+    subject: 'Following up on {{role}} at {{company}}',
+    body: 'Hello,\n\nI wanted to follow up on my application for the {{role}} position at {{company}}. I remain very interested in the opportunity.\n\nThank you,\nRowan',
+    createdAt: created(4),
+    updatedAt: created(1),
+  },
+  {
+    id: 'demo-thanks',
+    name: 'Interview thank-you',
+    type: 'Interview thank-you',
+    subject: 'Thank you for discussing {{role}}',
+    body: 'Hello,\n\nThank you for taking the time to speak with me about the {{role}} position at {{company}}. I enjoyed learning more about the team.\n\nBest,\nRowan',
+    createdAt: created(3),
+    updatedAt: created(1),
   },
 ];
 

@@ -15,8 +15,8 @@ data, so it never loads storage or Firebase.
 
 ## Component boundaries
 
-- `src/pages/`: dashboard, application tracker, answer library, document library,
-  and live job discovery.
+- `src/pages/`: dashboard, application tracker, answer library, email templates,
+  document library, and live job discovery.
 - `src/components/`: shared layout (sidebar and mobile menu), the application
   form, answer cards, icons, accessible form fields, status/error notices, empty
   states, and a native modal dialog.
@@ -29,7 +29,7 @@ data, so it never loads storage or Firebase.
 
 ## Data
 
-Applications, answers, and resume metadata use separate authenticated Firestore
+Applications, answers, email templates, and resume metadata use separate authenticated Firestore
 collections under `users/{uid}`. Resume file bytes use matching Firebase
 Storage paths. The app requires Google sign-in before the workspace is shown;
 there is no local application, answer, or resume fallback.
@@ -56,6 +56,15 @@ search API. Nine public interfaces supply 123 configured feeds;
 results default to US locations, rank internships first and preserve source links. Saving a role uses the
 existing authenticated application collection. See [job search](job-search.md)
 for source coverage, ranking and production API hosting requirements.
+
+Calendar events are stored inside their linked application records, so the
+Calendar and Applications views update from the same source of truth. The
+browser generates an `.ics` calendar event with a 30-minute reminder; no
+external calendar account access is required. Email templates are stored in
+`users/{uid}/templates` and use the
+`{{company}}`, `{{role}}`, `{{location}}`, and `{{status}}` placeholders. Analytics
+are derived from application statuses at render time and are not duplicated in
+Firestore.
 
 ## Preserved implementation
 

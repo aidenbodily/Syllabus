@@ -122,6 +122,36 @@ test('answers create, edit, filter, copy, and delete', async ({ page, context })
   await expect(page.getByRole('heading', { name: 'Find your words once' })).toBeVisible();
 });
 
+test('interviews export to a calendar and email templates create copyable drafts', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/#templates');
+  await page.getByRole('button', { name: 'Add template' }).click();
+  let dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Template name').fill('Interview thanks');
+  await dialog.getByLabel('Type').selectOption('Interview thank-you');
+  await dialog.getByLabel('Subject').fill('Thank you, {{company}}');
+  await dialog.getByLabel('Body').fill('Thank you for meeting about {{role}}.');
+  await dialog.getByRole('button', { name: 'Save template' }).click();
+  await expect(page.getByRole('heading', { name: 'Interview thanks' })).toBeVisible();
+
+  await page.goto('/#applications');
+  await page.getByRole('button', { name: 'Add application', exact: true }).click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Company').fill('Calendar Company');
+  await dialog.getByLabel('Role', { exact: true }).fill('Design Intern');
+  await dialog.getByLabel('Stage', { exact: true }).selectOption('Interviewing');
+  await dialog.getByLabel('Interview date and time').fill('2099-06-01T10:00');
+  await dialog.getByRole('button', { name: 'Save application' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Add Calendar Company interview to calendar' }).click();
+  expect((await download).suggestedFilename()).toContain('interview.ics');
+  await page.getByRole('button', { name: 'Draft email for Calendar Company' }).click();
+  dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel('Subject')).toHaveValue('Thank you, Calendar Company');
+  await dialog.getByRole('button', { name: 'Copy email' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Design Intern');
+});
+
 test('cloud resume files validate, persist, edit, download, avoid duplicates, and delete', async ({
   page,
 }) => {

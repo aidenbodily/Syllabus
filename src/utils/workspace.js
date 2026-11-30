@@ -1,6 +1,7 @@
 export const STATUSES = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Rejected'];
 export const CATEGORIES = ['About me', 'Experience', 'Behavioral', 'Technical', 'Other'];
 export const FOLLOW_UP_STATUSES = ['Interviewing', 'Offer', 'Rejected'];
+export const TEMPLATE_TYPES = ['Follow-up', 'Interview thank-you'];
 
 // Separate keys let the React app start with a COPY of same-origin legacy data.
 // All subsequent edits affect only React's keys, leaving the HTML app's data alone.
@@ -31,6 +32,20 @@ export function applicationFromForm(data, existing = {}) {
   ) {
     throw new Error('Choose a valid deadline.');
   }
+  const interviewAt = String(data.get('interviewAt') || '');
+  if (interviewAt && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(interviewAt)) {
+    throw new Error('Choose a valid interview date and time.');
+  }
+  const interviewEvent = interviewAt
+    ? {
+        id: existing.calendarEvents?.[0]?.id || crypto.randomUUID(),
+        title: `Interview: ${role} at ${company}`,
+        start: interviewAt,
+        duration: Math.min(480, Math.max(15, Number(data.get('interviewDuration') || 45))),
+        location: String(data.get('interviewLocation') || '').trim().slice(0, 160),
+        notes: String(data.get('interviewNotes') || '').trim().slice(0, 500),
+      }
+    : null;
   return {
     ...existing,
     id: existing.id || crypto.randomUUID(),
@@ -44,8 +59,118 @@ export function applicationFromForm(data, existing = {}) {
     notes: String(data.get('notes') || '')
       .trim()
       .slice(0, 500),
+    interviewAt,
+    interviewDuration: interviewEvent?.duration || 45,
+    interviewLocation: String(data.get('interviewLocation') || '').trim().slice(0, 160),
+    interviewNotes: String(data.get('interviewNotes') || '').trim().slice(0, 500),
+    calendarEvents: interviewEvent
+      ? [interviewEvent, ...(existing.calendarEvents || []).slice(1)]
+      : (existing.calendarEvents || []).slice(1),
     createdAt: existing.createdAt || Date.now(),
   };
+}
+
+export function templateFromForm(data, existing = {}) {
+  const name = String(data.get('name') || '').trim();
+  const type = String(data.get('type') || '');
+  const subject = String(data.get('subject') || '').trim();
+  const body = String(data.get('body') || '').trim();
+  if (!name || !subject || !body) throw new Error('Enter a name, subject, and email body.');
+  if (!TEMPLATE_TYPES.includes(type)) throw new Error('Choose a valid template type.');
+  return {
+    ...existing,
+    id: existing.id || crypto.randomUUID(),
+    name: name.slice(0, 100),
+    type,
+    subject: subject.slice(0, 180),
+    body: body.slice(0, 5000),
+    createdAt: existing.createdAt || Date.now(),
+    updatedAt: Date.now(),
+  };
+}
+
+export function interpolateTemplate(value, application) {
+  const replacements = {
+    company: application.company || '',
+    role: application.role || '',
+    location: application.location || '',
+    status: application.status || '',
+  };
+  return String(value || '').replace(/\{\{\s*(company|role|location|status)\s*\}\}/gi, (_, key) => replacements[key.toLowerCase()]);
+}
+
+export function analyticsForApplications(applications) {
+  const total = applications.length;
+  const responded = applications.filter((item) => ['Interviewing', 'Offer', 'Rejected'].includes(item.status)).length;
+  const interviews = applications.filter((item) => item.status === 'Interviewing').length;
+  const offers = applications.filter((item) => item.status === 'Offer').length;
+  const rate = (value) => (total ? Math.round((value / total) * 100) : 0);
+  return {
+    total,
+    responded,
+    interviews,
+    offers,
+    responseRate: rate(responded),
+    interviewRate: rate(interviews),
+    offerRate: rate(offers),
+  };
+}
+
+export function calendarDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (number) => String(number).padStart(2, '0');
+  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}T${pad(date.getHours())}${pad(date.getMinutes())}00`;
+}
+
+export function applicationCalendarEvents(application) {
+  if (Array.isArray(application.calendarEvents)) return application.calendarEvents;
+  if (!application.interviewAt) return [];
+  return [
+    {
+      id: `${application.id}-interview`,
+      title: `Interview: ${application.role} at ${application.company}`,
+      start: application.interviewAt,
+      duration: application.interviewDuration || 45,
+      location: application.interviewLocation || '',
+      notes: application.interviewNotes || '',
+    },
+  ];
+}
+
+export function calendarEventEnd(event) {
+  const start = new Date(event.start);
+  if (Number.isNaN(start.getTime())) return '';
+  return new Date(start.getTime() + (event.duration || 45) * 60000).toISOString().slice(0, 16);
+}
+
+export function calendarEventForApplication(application) {
+  const event = applicationCalendarEvents(application)[0];
+  if (!event) return null;
+  const start = new Date(event.start);
+  if (Number.isNaN(start.getTime())) return null;
+  const end = new Date(start.getTime() + (event.duration || 45) * 60000);
+  const escape = (value) => String(value || '').replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Syllabus//Interview//EN',
+    'BEGIN:VEVENT',
+    `UID:${event.id}@syllabus`,
+    `DTSTAMP:${calendarDate(new Date())}`,
+    `DTSTART:${calendarDate(start)}`,
+    `DTEND:${calendarDate(end)}`,
+    `SUMMARY:${escape(event.title)}`,
+    event.location ? `LOCATION:${escape(event.location)}` : '',
+    event.notes ? `DESCRIPTION:${escape(event.notes)}` : '',
+    'BEGIN:VALARM',
+    'TRIGGER:-PT30M',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Interview reminder',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].filter(Boolean).join('\r\n');
 }
 
 export function answerFromForm(data, existing = {}) {

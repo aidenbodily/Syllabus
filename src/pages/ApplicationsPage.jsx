@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ApplicationForm from '../components/ApplicationForm.jsx';
 import Icon from '../components/Icon.jsx';
-import { EmptyState, Notice, PageHeader, SearchField } from '../components/Shared.jsx';
+import { EmptyState, Modal, Notice, PageHeader, SearchField } from '../components/Shared.jsx';
 import {
   dateLabel,
   dateTimeLabel,
@@ -9,10 +9,54 @@ import {
   needsAttention,
   safeLink,
   STATUSES,
+  calendarEventForApplication,
+  applicationCalendarEvents,
+  interpolateTemplate,
 } from '../utils/workspace.js';
 import { recordSaveError } from '../utils/recordErrors.js';
 
-export default function ApplicationsPage({ applications, saveApplications }) {
+function EmailDraft({ application, templates, onClose }) {
+  const available = templates.filter((item) => ['Follow-up', 'Interview thank-you'].includes(item.type));
+  const [templateId, setTemplateId] = useState(available[0]?.id || '');
+  const selected = available.find((item) => item.id === templateId) || available[0];
+  const [subject, setSubject] = useState(selected ? interpolateTemplate(selected.subject, application) : '');
+  const [body, setBody] = useState(selected ? interpolateTemplate(selected.body, application) : '');
+  function changeTemplate(event) {
+    const item = available.find((record) => record.id === event.target.value);
+    setTemplateId(event.target.value);
+    setSubject(item ? interpolateTemplate(item.subject, application) : '');
+    setBody(item ? interpolateTemplate(item.body, application) : '');
+  }
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`);
+      onClose('Email draft copied.');
+    } catch {
+      // The editable draft remains available when clipboard permissions are blocked.
+    }
+  }
+  return <Modal title={`Draft email for ${application.company}`} onClose={() => onClose()}>
+    {!available.length ? <EmptyState title="No templates yet" label="Close" action={() => onClose()}>Create a follow-up or thank-you template first.</EmptyState> : <div className="form-grid">
+      <label className="select-field full-field"><span>Template</span><select value={templateId} onChange={changeTemplate}>{available.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.type}</option>)}</select></label>
+      <label className="form-field full-field"><span>Subject</span><input value={subject} onChange={(event) => setSubject(event.target.value)} /></label>
+      <label className="form-field full-field"><span>Body</span><textarea rows={12} value={body} onChange={(event) => setBody(event.target.value)} /></label>
+      <div className="form-actions full-field"><button type="button" className="secondary-button" onClick={() => onClose()}>Close</button><button type="button" className="primary-button" onClick={copy}>Copy email</button></div>
+    </div>}
+  </Modal>;
+}
+
+function downloadCalendar(application) {
+  const event = calendarEventForApplication(application);
+  if (!event) return;
+  const url = URL.createObjectURL(new Blob([event], { type: 'text/calendar;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${application.company}-${application.role}-interview.ics`.replace(/[^\w.-]+/g, '-');
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export default function ApplicationsPage({ applications, saveApplications, templates = [] }) {
   const searchRef = useRef(null);
   const [query, setQuery] = useState(() => sessionStorage.getItem('syllabus-app-query') || '');
   const [filter, setFilter] = useState(() => sessionStorage.getItem('syllabus-app-filter') || 'all');
@@ -21,6 +65,7 @@ export default function ApplicationsPage({ applications, saveApplications }) {
   const [message, setMessage] = useState('');
   const [savingId, setSavingId] = useState('');
   const [deleted, setDeleted] = useState(null);
+  const [drafting, setDrafting] = useState(null);
   useEffect(() => {
     sessionStorage.setItem('syllabus-app-query', query);
     sessionStorage.setItem('syllabus-app-filter', filter);
@@ -237,6 +282,8 @@ export default function ApplicationsPage({ applications, saveApplications }) {
                       >
                         <Icon name="arrow" />
                       </button>
+                      {applicationCalendarEvents(item).length > 0 && <button className="icon-button" type="button" aria-label={`Add ${item.company} interview to calendar`} onClick={() => downloadCalendar(item)}><Icon name="calendar" /></button>}
+                      {templates.length > 0 && <button className="icon-button" type="button" aria-label={`Draft email for ${item.company}`} onClick={() => setDrafting(item)}><Icon name="mail" /></button>}
                     </td>
                   </tr>
                 );
@@ -274,6 +321,7 @@ export default function ApplicationsPage({ applications, saveApplications }) {
           }}
         />
       )}
+      {drafting && <EmailDraft application={drafting} templates={templates} onClose={(text) => { setDrafting(null); if (text) setMessage(text); }} />}
     </>
   );
 }

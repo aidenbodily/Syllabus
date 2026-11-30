@@ -5,7 +5,9 @@ import { Modal } from './Shared.jsx';
 const pages = [
   ['dashboard', 'Overview'],
   ['applications', 'Applications'],
+  ['calendar', 'Calendar'],
   ['answers', 'Answer library'],
+  ['templates', 'Email templates'],
   ['resumes', 'Resumes'],
   ['recommendations', 'Discover'],
 ];
