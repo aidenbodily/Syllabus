@@ -19,6 +19,14 @@ export default function AnswersPage({ answers, saveAnswers }) {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [deleted, setDeleted] = useState(null);
+
+  function close() {
+    if (dirty && !busy && !window.confirm('Discard your unsaved changes?')) return;
+    setEditing(null);
+    setDirty(false);
+  }
   const visible = answers
     .filter(
       (item) =>
@@ -29,6 +37,7 @@ export default function AnswersPage({ answers, saveAnswers }) {
 
   function openForm(item = {}) {
     setEditing(item);
+    setDirty(false);
     setError('');
     setMessage('');
   }
@@ -43,6 +52,7 @@ export default function AnswersPage({ answers, saveAnswers }) {
           ? items.map((record) => (record.id === item.id ? item : record))
           : [...items, item],
       );
+      setDirty(false);
       setEditing(null);
       setError('');
       setMessage('Answer saved.');
@@ -69,6 +79,23 @@ export default function AnswersPage({ answers, saveAnswers }) {
       await saveAnswers((items) => items.filter((record) => record.id !== item.id));
       setError('');
       setMessage('Answer deleted.');
+      setDeleted(item);
+    } catch (error) {
+      setError(recordSaveError(error, 'answers'));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function restoreDeleted() {
+    if (!deleted || busy) return;
+    const record = deleted;
+    setBusy(true);
+    try {
+      await saveAnswers((items) =>
+        items.some((item) => item.id === record.id) ? items : [...items, record],
+      );
+      setDeleted(null);
+      setMessage('Answer restored.');
     } catch (error) {
       setError(recordSaveError(error, 'answers'));
     } finally {
@@ -105,7 +132,14 @@ export default function AnswersPage({ answers, saveAnswers }) {
         </span>
       </div>
       {!editing && <Notice error>{error}</Notice>}
-      <Notice>{message}</Notice>
+      <Notice>
+        {message}
+        {deleted && (
+          <button type="button" className="text-button notice-action" onClick={restoreDeleted}>
+            Undo
+          </button>
+        )}
+      </Notice>
       {!visible.length && (
         <section className="panel">
           <EmptyState
@@ -139,8 +173,8 @@ export default function AnswersPage({ answers, saveAnswers }) {
         ))}
       </div>
       {editing && (
-        <Modal title={editing.id ? 'Edit answer' : 'Add answer'} onClose={() => setEditing(null)}>
-          <form onSubmit={save} className="form-grid">
+        <Modal title={editing.id ? 'Edit answer' : 'Add answer'} onClose={close}>
+          <form onSubmit={save} onChange={() => setDirty(true)} className="form-grid">
             <Field label="Question" className="full-field">
               <input
                 name="question"
@@ -169,7 +203,7 @@ export default function AnswersPage({ answers, saveAnswers }) {
             <div className="full-field">
               <Notice error>{error}</Notice>
               <div className="form-actions">
-                <button className="secondary-button" type="button" onClick={() => setEditing(null)} disabled={busy}>
+                <button className="secondary-button" type="button" onClick={close} disabled={busy}>
                   Cancel
                 </button>
                 <button className="primary-button" type="submit" disabled={busy}>

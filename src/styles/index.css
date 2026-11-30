@@ -650,6 +650,9 @@ svg {
   background: var(--surface);
   font-size: 13px;
 }
+.notice-action {
+  margin-left: 10px;
+}
 .notice-error {
   color: var(--danger);
   border-color: currentColor;
