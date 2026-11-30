@@ -14,6 +14,7 @@ import {
   setDoc,
   deleteDoc,
   writeBatch,
+  runTransaction,
 } from 'firebase/firestore';
 import {
   getStorage,
@@ -63,14 +64,41 @@ export async function listUserRecords(uid, name) {
 export async function replaceUserRecords(uid, name, next, previous) {
   const records = userCollection(uid, name);
   const oldById = new Map(previous.map((item) => [item.id, item]));
-  const nextIds = new Set(next.map((item) => item.id));
-  const batch = writeBatch(database);
-
-  next.forEach((item) => batch.set(doc(records, item.id), item));
-  oldById.forEach((_, id) => {
-    if (!nextIds.has(id)) batch.delete(doc(records, id));
+  const nextById = new Map(next.map((item) => [item.id, item]));
+  const writes = next.filter((item) => {
+    const oldRecord = oldById.get(item.id);
+    return !oldRecord || JSON.stringify(item) !== JSON.stringify(oldRecord);
   });
-  await batch.commit();
+  const deletes = previous.filter((item) => !nextById.has(item.id));
+  const changes = [...writes.map((item) => ({ type: 'set', item })), ...deletes.map((item) => ({ type: 'delete', item }))];
+
+  if (!changes.length) return;
+
+  await runTransaction(database, async (transaction) => {
+    const snapshots = new Map();
+    for (const change of changes) {
+      const reference = doc(records, change.item.id);
+      snapshots.set(change.item.id, await transaction.get(reference));
+    }
+
+    for (const change of changes) {
+      const snapshot = snapshots.get(change.item.id);
+      const expectedUpdatedAt = oldById.get(change.item.id)?.updatedAt || 0;
+      const actualUpdatedAt = snapshot.exists() ? snapshot.data().updatedAt || 0 : 0;
+      const isNewRecord = change.type === 'set' && !oldById.has(change.item.id);
+      if ((isNewRecord && snapshot.exists()) || (!isNewRecord && actualUpdatedAt !== expectedUpdatedAt)) {
+        const error = new Error('This record changed in another tab. Reload it before saving.');
+        error.code = 'record-conflict';
+        throw error;
+      }
+    }
+
+    changes.forEach((change) => {
+      const reference = doc(records, change.item.id);
+      if (change.type === 'set') transaction.set(reference, change.item);
+      else transaction.delete(reference);
+    });
+  });
 }
 
 function resumes(uid) {

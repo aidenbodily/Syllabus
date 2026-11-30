@@ -27,7 +27,12 @@ export async function mockFirebase(page, modulePattern = '**/src/services/fireba
       if (code && name === 'applications') throw Object.assign(new Error('Synthetic cloud error'), { code });
       return name === 'applications' ? applications : answers;
     };
-    export const replaceUserRecords = async (_, name, next) => { if (name === 'applications') applications = next; else answers = next; persist(); };
+    export const replaceUserRecords = async (_, name, next) => {
+      if (localStorage.getItem('mock-record-conflict') === 'yes') {
+        throw Object.assign(new Error('This record changed in another tab. Reload it before saving.'), { code: 'record-conflict' });
+      }
+      if (name === 'applications') applications = next; else answers = next; persist();
+    };
     export const listCloudResumes = async () => resumes;
     export const saveCloudResumes = async (_, next) => { resumes = next; persist(); };
     export const deleteCloudResume = async (_, item) => { resumes = resumes.filter((record) => record.id !== item.id); persist(); };

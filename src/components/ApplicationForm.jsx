@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { Field, Modal, Notice } from './Shared.jsx';
 import { applicationFromForm, STATUSES } from '../utils/workspace.js';
+import { recordSaveError } from '../utils/recordErrors.js';
 
 // Add or edit one application. Validation and storage errors stay inside the
 // dialog so the user's typed values are never lost.
 export default function ApplicationForm({ record, saveApplications, onClose, onSaved }) {
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   async function save(event) {
     event.preventDefault();
+    if (busy) return;
+    setBusy(true);
     try {
       const item = applicationFromForm(new FormData(event.currentTarget), record);
       await saveApplications((items) =>
@@ -18,16 +22,22 @@ export default function ApplicationForm({ record, saveApplications, onClose, onS
       );
       onSaved('Application saved.');
     } catch (error) {
-      setError(error.message);
+      setError(recordSaveError(error, 'applications'));
+    } finally {
+      setBusy(false);
     }
   }
   async function remove() {
+    if (busy) return;
     if (!window.confirm(`Delete the ${record.company} application?`)) return;
+    setBusy(true);
     try {
       await saveApplications((items) => items.filter((existing) => existing.id !== record.id));
       onSaved('Application deleted.');
     } catch (error) {
-      setError(error.message);
+      setError(recordSaveError(error, 'applications'));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -69,15 +79,15 @@ export default function ApplicationForm({ record, saveApplications, onClose, onS
           <Notice error>{error}</Notice>
           <div className="form-actions">
             {record.id && (
-              <button type="button" className="text-button danger-button" onClick={remove}>
+              <button type="button" className="text-button danger-button" onClick={remove} disabled={busy}>
                 Delete<span className="sr-only"> {record.company}</span>
               </button>
             )}
-            <button type="button" className="secondary-button" onClick={onClose}>
+            <button type="button" className="secondary-button" onClick={onClose} disabled={busy}>
               Cancel
             </button>
-            <button className="primary-button" type="submit">
-              Save application
+            <button className="primary-button" type="submit" disabled={busy}>
+              {busy ? 'Saving…' : 'Save application'}
             </button>
           </div>
         </div>

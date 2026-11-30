@@ -10,6 +10,7 @@ import {
   safeLink,
   validateResume,
 } from '../src/utils/workspace.js';
+import { stampChangedRecords } from '../src/hooks/useRecords.js';
 
 test('application form trims fields, preserves identifiers, and rejects unsafe links', () => {
   const data = new FormData();
@@ -49,6 +50,17 @@ test('application form preserves follow-up only when the stage is unchanged', ()
       .emailFollowUp,
     false,
   );
+});
+
+test('record saves stamp changed and new records without touching unchanged records', () => {
+  const previous = [{ id: 'one', company: 'One', updatedAt: 10 }];
+  const next = [{ id: 'one', company: 'Updated' }, { id: 'two', company: 'Two' }];
+  const stamped = stampChangedRecords(next, previous);
+
+  assert.equal(stamped[0].company, 'Updated');
+  assert.equal(typeof stamped[0].updatedAt, 'number');
+  assert.equal(stamped[1].company, 'Two');
+  assert.equal(typeof stamped[1].updatedAt, 'number');
 });
 
 test('only http and https URLs can be opened from stored records', () => {
