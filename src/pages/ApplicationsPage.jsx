@@ -3,6 +3,7 @@ import ApplicationForm from '../components/ApplicationForm.jsx';
 import Icon from '../components/Icon.jsx';
 import { EmptyState, Notice, PageHeader, SearchField } from '../components/Shared.jsx';
 import { dateLabel, FOLLOW_UP_STATUSES, safeLink, STATUSES } from '../utils/workspace.js';
+import { recordSaveError } from '../utils/recordErrors.js';
 
 export default function ApplicationsPage({ applications, saveApplications }) {
   const [query, setQuery] = useState('');
@@ -10,6 +11,7 @@ export default function ApplicationsPage({ applications, saveApplications }) {
   const [editing, setEditing] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [savingId, setSavingId] = useState('');
   const visible = applications
     .filter(
       (item) =>
@@ -26,6 +28,8 @@ export default function ApplicationsPage({ applications, saveApplications }) {
     setMessage('');
   }
   async function changeStage(item, status) {
+    if (savingId === item.id) return;
+    setSavingId(item.id);
     try {
       await saveApplications((items) =>
         items.map((record) =>
@@ -41,10 +45,14 @@ export default function ApplicationsPage({ applications, saveApplications }) {
       setError('');
       setMessage(`${item.company} moved to ${status}.`);
     } catch (error) {
-      setError(error.message);
+      setError(recordSaveError(error, 'applications'));
+    } finally {
+      setSavingId('');
     }
   }
   async function toggleFollowUp(item, checked) {
+    if (savingId === item.id) return;
+    setSavingId(item.id);
     try {
       await saveApplications((items) =>
         items.map((record) =>
@@ -54,7 +62,9 @@ export default function ApplicationsPage({ applications, saveApplications }) {
       setError('');
       setMessage(`${item.company} follow-up reminder ${checked ? 'enabled' : 'cleared'}.`);
     } catch (error) {
-      setError(error.message);
+      setError(recordSaveError(error, 'applications'));
+    } finally {
+      setSavingId('');
     }
   }
 
@@ -124,6 +134,7 @@ export default function ApplicationsPage({ applications, saveApplications }) {
                         className={`stage-select stage-${item.status.toLowerCase()}`}
                         aria-label={`Stage for ${item.company}`}
                         value={item.status}
+                        disabled={savingId === item.id}
                         onChange={(event) => changeStage(item, event.target.value)}
                       >
                         {STATUSES.map((status) => (
@@ -137,6 +148,7 @@ export default function ApplicationsPage({ applications, saveApplications }) {
                           <input
                             type="checkbox"
                             checked={Boolean(item.emailFollowUp)}
+                            disabled={savingId === item.id}
                             aria-label={`Follow up Email for ${item.company}`}
                             onChange={(event) => toggleFollowUp(item, event.target.checked)}
                           />

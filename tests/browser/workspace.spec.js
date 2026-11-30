@@ -42,13 +42,13 @@ test('applications create, validate, edit, search, persist, and update dashboard
   await page.getByLabel('Filter by stage').selectOption('Interviewing');
   const followUp = page.getByLabel('Follow up Email for <Example Company>');
   await expect(followUp).toBeVisible();
-  await followUp.check();
+  await followUp.click();
   await expect(followUp).toBeChecked();
   await page.getByLabel('Stage for <Example Company>').selectOption('Offer');
   await expect(page.getByRole('status')).toContainText('moved to Offer');
   await page.getByLabel('Filter by stage').selectOption('all');
   await expect(page.getByLabel('Follow up Email for <Example Company>')).not.toBeChecked();
-  await page.getByLabel('Follow up Email for <Example Company>').check();
+  await page.getByLabel('Follow up Email for <Example Company>').click();
   await page.getByLabel('Stage for <Example Company>').selectOption('Rejected');
   await expect(page.getByLabel('Follow up Email for <Example Company>')).not.toBeChecked();
   await page.getByLabel('Stage for <Example Company>').selectOption('Applied');
@@ -65,6 +65,34 @@ test('applications create, validate, edit, search, persist, and update dashboard
   await expect(page.getByRole('heading', { name: 'No deadlines ahead' })).toBeVisible();
   await expect(page.locator('body')).not.toContainText('Could not save');
   expect(errors).toEqual([]);
+});
+
+test('application conflicts preserve the open form and show a recovery message', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'mock-applications',
+      JSON.stringify([
+        {
+          id: 'conflict-app',
+          company: 'Conflict Company',
+          role: 'Product Intern',
+          status: 'Interviewing',
+          deadline: '',
+          location: 'Remote',
+          link: '',
+          notes: 'Original notes',
+        },
+      ]),
+    );
+  });
+  await page.goto('/#applications');
+  await page.getByRole('button', { name: 'Edit Conflict Company' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Notes').fill('Unsaved notes from this tab');
+  await page.evaluate(() => localStorage.setItem('mock-record-conflict', 'yes'));
+  await dialog.getByRole('button', { name: 'Save application' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('changed in another tab');
+  await expect(dialog.getByLabel('Notes')).toHaveValue('Unsaved notes from this tab');
 });
 
 test('answers create, edit, filter, copy, and delete', async ({ page, context }) => {

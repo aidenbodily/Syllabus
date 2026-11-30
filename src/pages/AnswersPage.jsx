@@ -10,6 +10,7 @@ import {
 import Icon from '../components/Icon.jsx';
 import { answerFromForm, CATEGORIES } from '../utils/workspace.js';
 import AnswerCard from '../components/AnswerCard.jsx';
+import { recordSaveError } from '../utils/recordErrors.js';
 
 export default function AnswersPage({ answers, saveAnswers }) {
   const [query, setQuery] = useState('');
@@ -17,6 +18,7 @@ export default function AnswersPage({ answers, saveAnswers }) {
   const [editing, setEditing] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
   const visible = answers
     .filter(
       (item) =>
@@ -32,6 +34,8 @@ export default function AnswersPage({ answers, saveAnswers }) {
   }
   async function save(event) {
     event.preventDefault();
+    if (busy) return;
+    setBusy(true);
     try {
       const item = answerFromForm(new FormData(event.currentTarget), editing);
       await saveAnswers((items) =>
@@ -43,7 +47,9 @@ export default function AnswersPage({ answers, saveAnswers }) {
       setError('');
       setMessage('Answer saved.');
     } catch (error) {
-      setError(error.message);
+      setError(recordSaveError(error, 'answers'));
+    } finally {
+      setBusy(false);
     }
   }
   async function copy(item) {
@@ -56,13 +62,17 @@ export default function AnswersPage({ answers, saveAnswers }) {
     }
   }
   async function remove(item) {
+    if (busy) return;
     if (!window.confirm('Delete this saved answer?')) return;
+    setBusy(true);
     try {
       await saveAnswers((items) => items.filter((record) => record.id !== item.id));
       setError('');
       setMessage('Answer deleted.');
     } catch (error) {
-      setError(error.message);
+      setError(recordSaveError(error, 'answers'));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -124,6 +134,7 @@ export default function AnswersPage({ answers, saveAnswers }) {
             onCopy={() => copy(item)}
             onEdit={() => openForm(item)}
             onDelete={() => remove(item)}
+            disabled={busy}
           />
         ))}
       </div>
@@ -158,11 +169,11 @@ export default function AnswersPage({ answers, saveAnswers }) {
             <div className="full-field">
               <Notice error>{error}</Notice>
               <div className="form-actions">
-                <button className="secondary-button" type="button" onClick={() => setEditing(null)}>
+                <button className="secondary-button" type="button" onClick={() => setEditing(null)} disabled={busy}>
                   Cancel
                 </button>
-                <button className="primary-button" type="submit">
-                  Save answer
+                <button className="primary-button" type="submit" disabled={busy}>
+                  {busy ? 'Saving…' : 'Save answer'}
                 </button>
               </div>
             </div>
