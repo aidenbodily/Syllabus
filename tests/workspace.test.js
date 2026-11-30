@@ -33,6 +33,24 @@ test('application form trims fields, preserves identifiers, and rejects unsafe l
   assert.throws(() => applicationFromForm(data), /deadline/);
 });
 
+test('application form preserves follow-up only when the stage is unchanged', () => {
+  const data = new FormData();
+  data.set('company', 'Example Company');
+  data.set('role', 'Frontend Intern');
+  data.set('status', 'Interviewing');
+
+  assert.equal(
+    applicationFromForm(data, { id: 'existing', status: 'Interviewing', emailFollowUp: true })
+      .emailFollowUp,
+    true,
+  );
+  assert.equal(
+    applicationFromForm(data, { id: 'existing', status: 'Applied', emailFollowUp: true })
+      .emailFollowUp,
+    false,
+  );
+});
+
 test('only http and https URLs can be opened from stored records', () => {
   assert.equal(safeLink('https://example.com'), 'https://example.com/');
   for (const link of ['javascript:alert(1)', 'data:text/html,test', '/relative', 'bad'])
