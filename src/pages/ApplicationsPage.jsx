@@ -2,7 +2,7 @@ import { useState } from 'react';
 import ApplicationForm from '../components/ApplicationForm.jsx';
 import Icon from '../components/Icon.jsx';
 import { EmptyState, Notice, PageHeader, SearchField } from '../components/Shared.jsx';
-import { dateLabel, safeLink, STATUSES } from '../utils/workspace.js';
+import { dateLabel, FOLLOW_UP_STATUSES, safeLink, STATUSES } from '../utils/workspace.js';
 
 export default function ApplicationsPage({ applications, saveApplications }) {
   const [query, setQuery] = useState('');
@@ -28,10 +28,31 @@ export default function ApplicationsPage({ applications, saveApplications }) {
   async function changeStage(item, status) {
     try {
       await saveApplications((items) =>
-        items.map((record) => (record.id === item.id ? { ...record, status } : record)),
+        items.map((record) =>
+          record.id === item.id
+            ? {
+                ...record,
+                status,
+                emailFollowUp: status === record.status ? Boolean(record.emailFollowUp) : false,
+              }
+            : record,
+        ),
       );
       setError('');
       setMessage(`${item.company} moved to ${status}.`);
+    } catch (error) {
+      setError(error.message);
+    }
+  }
+  async function toggleFollowUp(item, checked) {
+    try {
+      await saveApplications((items) =>
+        items.map((record) =>
+          record.id === item.id ? { ...record, emailFollowUp: checked } : record,
+        ),
+      );
+      setError('');
+      setMessage(`${item.company} follow-up reminder ${checked ? 'enabled' : 'cleared'}.`);
     } catch (error) {
       setError(error.message);
     }
@@ -75,6 +96,7 @@ export default function ApplicationsPage({ applications, saveApplications }) {
               <tr>
                 <th scope="col">Company / role</th>
                 <th scope="col">Stage</th>
+                <th scope="col">Follow up Email</th>
                 <th scope="col">Deadline</th>
                 <th scope="col">Location</th>
                 <th scope="col">
@@ -108,6 +130,19 @@ export default function ApplicationsPage({ applications, saveApplications }) {
                           <option key={status}>{status}</option>
                         ))}
                       </select>
+                    </td>
+                    <td data-label="Follow up Email">
+                      {FOLLOW_UP_STATUSES.includes(item.status) && (
+                        <label className="checkbox-field">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(item.emailFollowUp)}
+                            aria-label={`Follow up Email for ${item.company}`}
+                            onChange={(event) => toggleFollowUp(item, event.target.checked)}
+                          />
+                          <span>Follow up Email</span>
+                        </label>
+                      )}
                     </td>
                     <td data-label="Deadline">{dateLabel(item.deadline)}</td>
                     <td data-label="Location">{item.location || 'Not specified'}</td>

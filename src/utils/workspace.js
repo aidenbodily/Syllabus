@@ -1,5 +1,6 @@
 export const STATUSES = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Rejected'];
 export const CATEGORIES = ['About me', 'Experience', 'Behavioral', 'Technical', 'Other'];
+export const FOLLOW_UP_STATUSES = ['Interviewing', 'Offer', 'Rejected'];
 
 // Separate keys let the React app start with a COPY of same-origin legacy data.
 // All subsequent edits affect only React's keys, leaving the HTML app's data alone.
@@ -36,6 +37,7 @@ export function applicationFromForm(data, existing = {}) {
     company: company.slice(0, 80),
     role: role.slice(0, 120),
     status,
+    emailFollowUp: status === existing.status ? Boolean(existing.emailFollowUp) : false,
     deadline,
     location: location.slice(0, 80),
     link,

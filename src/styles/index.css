@@ -1033,6 +1033,46 @@ svg {
 .stage-select:is(.stage-saved, .stage-applied) {
   background-color: var(--surface);
 }
+.application-table .checkbox-field {
+  min-height: 36px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.application-table .checkbox-field input {
+  appearance: none;
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  border: 1.5px solid var(--field-border);
+  border-radius: 6px;
+  background: var(--surface);
+  display: grid;
+  place-content: center;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms ease;
+}
+.application-table .checkbox-field input:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.application-table .checkbox-field input:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.25 8.25 3 3 6.5-6.5' fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.25'/%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 13px 13px;
+}
+.application-table .checkbox-field input:active {
+  transform: scale(0.94);
+}
+.application-table .checkbox-field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 .table-action {
   white-space: nowrap;
   text-align: right;
