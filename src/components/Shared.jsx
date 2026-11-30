@@ -82,12 +82,12 @@ export function Field({ label, children, className = '' }) {
 }
 
 // Search box with a visually hidden label, used above each list.
-export function SearchField({ label, ...props }) {
+export function SearchField({ label, inputRef, ...props }) {
   return (
     <label className="search-field">
       <Icon name="search" />
       <span className="sr-only">{label}</span>
-      <input type="search" {...props} />
+      <input ref={inputRef} type="search" {...props} />
     </label>
   );
 }

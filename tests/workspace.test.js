@@ -7,6 +7,7 @@ import {
   dueLabel,
   upcomingApplications,
   filterResumes,
+  needsAttention,
   safeLink,
   validateResume,
 } from '../src/utils/workspace.js';
@@ -61,6 +62,13 @@ test('record saves stamp changed and new records without touching unchanged reco
   assert.equal(typeof stamped[0].updatedAt, 'number');
   assert.equal(stamped[1].company, 'Two');
   assert.equal(typeof stamped[1].updatedAt, 'number');
+});
+
+test('needs attention includes imminent deadlines and checked follow-ups', () => {
+  const today = new Date(2026, 10, 30);
+  assert.equal(needsAttention({ status: 'Applied', deadline: '2026-12-05' }, today), true);
+  assert.equal(needsAttention({ status: 'Interviewing', emailFollowUp: true }, today), true);
+  assert.equal(needsAttention({ status: 'Rejected', deadline: '2026-12-01' }, today), false);
 });
 
 test('only http and https URLs can be opened from stored records', () => {

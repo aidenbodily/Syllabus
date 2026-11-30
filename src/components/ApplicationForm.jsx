@@ -8,6 +8,12 @@ import { recordSaveError } from '../utils/recordErrors.js';
 export default function ApplicationForm({ record, saveApplications, onClose, onSaved }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+
+  function close() {
+    if (dirty && !busy && !window.confirm('Discard your unsaved changes?')) return;
+    onClose();
+  }
 
   async function save(event) {
     event.preventDefault();
@@ -20,6 +26,7 @@ export default function ApplicationForm({ record, saveApplications, onClose, onS
           ? items.map((existing) => (existing.id === item.id ? item : existing))
           : [...items, item],
       );
+      setDirty(false);
       onSaved('Application saved.');
     } catch (error) {
       setError(recordSaveError(error, 'applications'));
@@ -33,7 +40,7 @@ export default function ApplicationForm({ record, saveApplications, onClose, onS
     setBusy(true);
     try {
       await saveApplications((items) => items.filter((existing) => existing.id !== record.id));
-      onSaved('Application deleted.');
+      onSaved('Application deleted.', { deleted: record });
     } catch (error) {
       setError(recordSaveError(error, 'applications'));
     } finally {
@@ -42,8 +49,8 @@ export default function ApplicationForm({ record, saveApplications, onClose, onS
   }
 
   return (
-    <Modal title={record.id ? 'Application details' : 'Add application'} onClose={onClose}>
-      <form onSubmit={save} className="form-grid">
+    <Modal title={record.id ? 'Application details' : 'Add application'} onClose={close}>
+      <form onSubmit={save} onChange={() => setDirty(true)} className="form-grid">
         <Field label="Company" className="full-field">
           <input
             name="company"
@@ -83,7 +90,7 @@ export default function ApplicationForm({ record, saveApplications, onClose, onS
                 Delete<span className="sr-only"> {record.company}</span>
               </button>
             )}
-            <button type="button" className="secondary-button" onClick={onClose} disabled={busy}>
+            <button type="button" className="secondary-button" onClick={close} disabled={busy}>
               Cancel
             </button>
             <button className="primary-button" type="submit" disabled={busy}>

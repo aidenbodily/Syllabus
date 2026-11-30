@@ -84,6 +84,14 @@ export function dateLabel(value, options = { month: 'short', day: 'numeric' }) {
   return new Date(`${value}T12:00:00`).toLocaleDateString(undefined, options);
 }
 
+export function dateTimeLabel(value) {
+  if (!value) return 'Not recorded';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? 'Not recorded'
+    : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
 export function dueLabel(deadline, today = new Date()) {
   const days = daysUntil(deadline, today);
   return days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : dateLabel(deadline);
@@ -96,6 +104,14 @@ export function upcomingApplications(applications, today = new Date()) {
       (item) => item.deadline && item.status !== 'Rejected' && daysUntil(item.deadline, today) >= 0,
     )
     .sort((a, b) => a.deadline.localeCompare(b.deadline));
+}
+
+export function needsAttention(application, today = new Date()) {
+  const deadlineDays = application.deadline ? daysUntil(application.deadline, today) : Infinity;
+  return (
+    (application.status !== 'Rejected' && deadlineDays <= 7) ||
+    (FOLLOW_UP_STATUSES.includes(application.status) && Boolean(application.emailFollowUp))
+  );
 }
 
 export function validateResume(file) {
